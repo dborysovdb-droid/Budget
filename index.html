@@ -1,0 +1,3216 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Мій Бюджет">
+  <meta name="theme-color" content="#0b1120" id="themeColorMeta">
+  <title>Мій Бюджет — FinFlow</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAGcElEQVR4nO3dPW8cVRjF8TurbdggZZMtCAhXES/CxEGCmIaGOIBEYiORlDTpAnwASAEFSHwAIFagoaGChhZq3qED23FaGpqwCbGGMhTEZmPvy+zOvfOc++z/J62EiME3MydPjmfu7BaHH3jiTkBznnrIegWutawXAMREoJvEdE6uHQrrJcyJk4S5Ce1AouEIlaMJJx+0XsHcoHI0gWPcGCZ0akznRtGhk+P4NonKkRLTuXFUDrhCoFNhOptoh4LOkQbH1QITOoUlprMVAg1XqBwpcEjNMKFjWzpmvYK5RqDhCjdWYuN4muLWd0zUDXNUDrhC5YiJY2mOCQ1X6NCx0J8lUDngCpUDrhBouMJejlg4jhKY0HCFQMdwgiscKqgcMXAIZTCh4QqBhivcWIEr3PqOgmOogsoBV9quL3Ksr1mvIF/rP1mvYCZF9/jTvj40iBDHl1G4i+7xZ3wEen3VegX+rf9svYKJWqEIIfsXYW7GG8v253rCK/8fCq8Q5ka9vmy9grHyDjRhtiEc6qL7yKk8O/TH56xXgKt6nTrPCU2YNVzSm9T5BZowaxELddF9dDmfyvHRWesVYJSrv1ivIISQ44QGxsgn0ExnbZdOWa8ghMD2UcQkkCW2jyIi+ywV3cee1f+h8MOXD/yr/ovvlgYrmStHvnmvM/V/9MmvCVZSXVaVgxA3a/B4Vw63cZ6K7uP6E7q/9SNBFjEx2J/aTuiW+faoCS/CrEX9b0np7aP9rR+kD968Ug617HXo/iZhVqYaasnKQZjzMDzUttmRqxz9ze8Jc0YOhNo4P1KVo79BmHOkVD9kAk2Y86YSat59FHEZ50liQvd//07iTzfqUZjSEoEGYslqLwcwifl16P5v1A1P+l98VVrmicoBV6gciM8wU0xouMIjWHCFyoH4qBxAHFQOJGCXKRefsVJ+dv/0TyeP0bm4w7XxGiwz1bb71vXFDvL+/y/Bzg8dGq5ku3001XTe/z08TOnuscWxx+rmnxuRf492mWJCOzcpzFW/JhcEGq5wYwXx2V7lINHwg8oBV6gciI+9HEAcdGgkYLiXgzzDEyoHXKFyIAEqBzxh++j0Ohd3ytQblJQ2Jk36bBOFt+FSQIfOQJVPoJrpI9i82b6R7/bREP6foDyxIqbpTG3f2Pu+2VaOQQRwTu0GeQCVA3kaEuYQuMqBFFJmaq9eDP9lrkMjD9t/3f2H8Xl10aHh1F6Iq6NyQM/1u0GeIZtUDiQwZaau75/Es2eSygEbB0IcR+OV41DvRLPfUMhz7/8z9gbQt+/c5+N6+mCmRgU3Ue6STeh5Du4wk8K8+zUuQp1o+lYRpUMTXtwrw+2jhBgj5bJ9lBBDXaVAE2TkYuT20UNHCTFmZLgl+cCEJsjI2V6gCTI8aBdFCJ1Mw3zl869NHzt687WX8r9mnIDlQ1CtztGlYPsB9rOxDrPKGjTx4fVAFGwfRXy53FgBquFDg4AoqByIjzc8n57CJTOFNeBeWT+CRaBUCd36BmqjcgBxEGi40gpFEUxfc6LKs4KjvqbKez+P+poqH0wf/cPrDfNEh25QnQdg67yhefTACqNywJWW6Ua7IoSFV99ix5ojvefPdizzlPV1aCiyzROVA66YV45QhLBw/m1qhwO90+dM68bdygHEYl9fZSoHUzpvvdOrEudPJtAhEOpc9VZWzavG7ksq0CEQ6tz0VjQm866W+R+pIa+F85elDhKG662sdayzsv8lcZVj2GvhAqFW1juzJlMzBl9ylWMQodbUO7Mme16kAx0CoVajHOYQQigevnD5jvUiqvrjyw/mZteYmt4Lr0gHeVdWgR5EuNPLJcSDsg20J+XNDesluDHyDc/RnM6RJwl1JPI/FALTINBwhd12IjrdxVDeonbURaCl8PNMXVQOuNLmIocOzkV9TGi4wlPfQjqHF0N5a9N6GVnjDc/VcD5qoXLAFQINV9jLoYbzUQsTGq4QaLjCZTs1VI5amNBwhUDDFW6sqOF81ML2UTkkug4qB1yhcqjhfNTChBZS/r1lvYTscR1aCueiLiqHEs5FbVQOuEKg4QodWkR5e4t9HBEwoeEKgYYrPLEigLoRDxMarhBouMKNFWP/1Q3rVfjB9lFzpDkmKoeh8vY16yW4w4S2xHCOjgltpNxhOqfArW8zHPcUuMphoNy5Rp4ToXI0jKqRVrvglmujON5p/QvEGSP2I1Gy2QAAAABJRU5ErkJggg==">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elevated: #131c31;
+      --bg-card: #172138;
+      --bg-subtle: #1e2b47;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --purple: #8b5cf6;
+      --purple-soft: rgba(139, 92, 246, 0.15);
+      --nav-bg: rgba(15, 23, 42, 0.88);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #e2e8f0;
+      --border: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.12);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.12);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-top: calc(var(--safe-top) + 6px);
+      padding-bottom: calc(108px + var(--safe-bottom));
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: -2px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 17px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Month Switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 16px 12px;
+      gap: 8px;
+    }
+    .month-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+    .month-nav-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .month-nav-btn:active { background: var(--bg-subtle); }
+    .month-label {
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 118px;
+      text-align: center;
+      text-transform: capitalize;
+    }
+    .demo-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Layout sections */
+    .view { display: none; padding: 0 16px; }
+    .view.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      max-width: 100%;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    /* Hero Balance */
+    .hero-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #064e3b 100%);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.25), transparent 70%);
+      top: -60px;
+      right: -40px;
+      pointer-events: none;
+    }
+    .hero-label {
+      font-size: 12px;
+      color: rgba(248, 250, 252, 0.72);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hero-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin: 4px 0 12px;
+      word-break: break-word;
+    }
+    .hero-splits {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hero-split-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 0;
+    }
+    .hero-split-label {
+      font-size: 11px;
+      color: rgba(248, 250, 252, 0.7);
+      display: block;
+    }
+    .hero-split-val {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      margin-top: 2px;
+    }
+    .hero-flows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .flow-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.45);
+      border-radius: 12px;
+      padding: 9px 11px;
+      min-width: 0;
+    }
+    .flow-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .flow-dot.in { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .flow-dot.out { background: rgba(244, 63, 94, 0.22); color: #fb7185; }
+    .flow-text { min-width: 0; }
+    .flow-lbl { font-size: 11px; color: rgba(248, 250, 252, 0.68); display: block; }
+    .flow-num { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+
+    /* Free cash & credit summary */
+    .metrics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .metric-mini {
+      background: var(--bg-subtle);
+      border-radius: 13px;
+      padding: 10px;
+      min-width: 0;
+    }
+    .metric-mini-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: block;
+      margin-bottom: 3px;
+      line-height: 1.25;
+    }
+    .metric-mini-val {
+      font-size: 14px;
+      font-weight: 700;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .text-green { color: var(--accent); }
+    .text-red { color: var(--red); }
+    .text-amber { color: var(--amber); }
+    .text-blue { color: var(--blue); }
+
+    /* Horizontal Account Cards Carousel */
+    .cards-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin: 0 -16px 14px;
+      padding-left: 16px;
+      padding-right: 16px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .cards-carousel::-webkit-scrollbar { display: none; }
+
+    .bank-card {
+      min-width: 242px;
+      max-width: 242px;
+      border-radius: 18px;
+      padding: 15px;
+      color: #ffffff;
+      scroll-snap-align: start;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 142px;
+    }
+    .bank-card.full-width {
+      min-width: 100%;
+      max-width: 100%;
+      margin-bottom: 12px;
+      min-height: auto;
+    }
+    .bank-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bank-card-name {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+    .bank-card-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .bank-card-badge.credit {
+      background: rgba(245, 158, 11, 0.32);
+      border: 1px solid rgba(253, 224, 71, 0.5);
+      color: #fef08a;
+    }
+    .bank-card-bal {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 2px;
+    }
+    .bank-card-sub {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    .credit-meta {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 11px;
+    }
+    .credit-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bank-card .progress-track {
+      background: rgba(0, 0, 0, 0.28);
+      height: 6px;
+      margin-top: 5px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Gradient presets for accounts */
+    .grad-emerald { background: linear-gradient(135deg, #059669, #047857); }
+    .grad-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+    .grad-dark { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .grad-purple { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+    .grad-amber { background: linear-gradient(135deg, #d97706, #9a3412); }
+    .grad-rose { background: linear-gradient(135deg, #e11d48, #881337); }
+    .grad-teal { background: linear-gradient(135deg, #0d9488, #115e59); }
+
+    /* Lists & Rows */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .list-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .cat-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+    .item-main { flex: 1; min-width: 0; }
+    .item-title {
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .item-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .item-amount {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    .item-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Budget Category Row */
+    .budget-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .budget-row:last-child { border-bottom: none; }
+    .budget-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .budget-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .budget-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .budget-nums {
+      text-align: right;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .budget-spent { font-weight: 700; font-size: 13px; }
+    .budget-plan-btn {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Segmented Controls & Pills */
+    .seg-control {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 12px;
+      gap: 3px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Analytics KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 13px;
+      min-width: 0;
+    }
+    .kpi-card.wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-label { font-size: 11.5px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+    .kpi-val { font-size: 19px; font-weight: 800; letter-spacing: -0.4px; }
+    .kpi-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .badge-green { background: var(--accent-soft); color: var(--accent); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* SVG Charts */
+    .chart-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-subtle);
+      border-radius: 11px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow: hidden;
+    }
+    .svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .insight-box {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .insight-box:last-child { margin-bottom: 0; }
+
+    /* Debts */
+    .debt-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .debt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .debt-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-blue { background: var(--blue); color: #ffffff; }
+    .btn-danger { background: var(--red-soft); color: var(--red); }
+    .btn-subtle { background: var(--bg-subtle); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 560px;
+      background: var(--nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 7px 4px calc(7px + var(--safe-bottom));
+      z-index: 40;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      transition: color 0.15s ease;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke-width: 2; }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: max(16px, calc(50% - 264px));
+      bottom: calc(74px + var(--safe-bottom));
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 28px;
+      font-weight: 400;
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.42);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      transition: transform 0.15s ease;
+    }
+    .fab:active { transform: scale(0.92); }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      background: var(--bg-elevated);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.7; } to { transform: translateY(0); opacity: 1; } }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 16px 18px calc(22px + var(--safe-bottom));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Forms */
+    .form-group { margin-bottom: 13px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+    .form-input, .form-select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--accent); }
+    .amount-input {
+      font-size: 26px;
+      font-weight: 800;
+      text-align: center;
+      padding: 14px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .cat-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .cat-chip span.e { font-size: 20px; }
+    .cat-chip.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .color-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+    }
+    .color-dot.selected { border-color: #ffffff; box-shadow: 0 0 0 2px var(--accent); }
+    .live-preview-box {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--amber);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 13px;
+    }
+    .live-preview-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 8px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+    }
+    .empty-state .big { font-size: 34px; margin-bottom: 6px; display: block; }
+
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">₴</div>
+        <div>
+          <div class="brand-title">Мій Бюджет</div>
+          <span class="brand-sub">FinFlow • Особисті фінанси</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnAllTx" title="Усі операції" aria-label="Усі операції">📋</button>
+        <button class="icon-btn" id="btnTheme" title="Змінити тему" aria-label="Змінити тему">☀️</button>
+        <button class="icon-btn" id="btnSettings" title="Налаштування" aria-label="Налаштування">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Month Switcher (visible on Home & Budget) -->
+    <div class="month-bar" id="monthBar">
+      <div class="month-pill">
+        <button class="month-nav-btn" id="prevMonth" aria-label="Попередній місяць">‹</button>
+        <span class="month-label" id="currentMonthLabel">—</span>
+        <button class="month-nav-btn" id="nextMonth" aria-label="Наступний місяць">›</button>
+      </div>
+      <button class="demo-chip" id="demoBannerBtn" style="display:none;">🧹 Очистити демо</button>
+    </div>
+
+    <!-- VIEW 1: HOME -->
+    <section class="view active" id="view-home"></section>
+
+    <!-- VIEW 2: BUDGET -->
+    <section class="view" id="view-budget"></section>
+
+    <!-- VIEW 3: ANALYTICS -->
+    <section class="view" id="view-analytics"></section>
+
+    <!-- VIEW 4: ACCOUNTS -->
+    <section class="view" id="view-accounts"></section>
+
+    <!-- VIEW 5: DEBTS -->
+    <section class="view" id="view-debts"></section>
+  </div>
+
+  <!-- Floating Add Transaction Button -->
+  <button class="fab" id="fabAddTx" aria-label="Додати операцію">+</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Головна</span>
+    </button>
+    <button class="nav-btn" data-tab="budget">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 15h6"/></svg>
+      <span>Бюджет</span>
+    </button>
+    <button class="nav-btn" data-tab="analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/></svg>
+      <span>Аналітика</span>
+    </button>
+    <button class="nav-btn" data-tab="accounts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+      <span>Рахунки</span>
+    </button>
+    <button class="nav-btn" data-tab="debts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0z"/><path d="M4 21v-1a6 6 0 0112 0v1"/><path d="M18 11h4M20 9v4"/></svg>
+      <span>Борги</span>
+    </button>
+  </nav>
+
+  <!-- Universal Modal Container -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Модальне вікно</div>
+        <button class="modal-close" id="modalClose" aria-label="Закрити">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      const STORAGE_KEY = 'finflow_state_v3';
+      const LEGACY_KEYS = ['finflow_state_v2', 'finflow_data_v1', 'my_budget_state'];
+
+      const CURRENCIES = {
+        UAH: { symbol: '₴', name: 'Гривня' },
+        USD: { symbol: '$', name: 'Долар США' },
+        EUR: { symbol: '€', name: 'Євро' }
+      };
+
+      const ACCOUNT_TYPES = {
+        debit: { label: 'Дебетова картка', icon: '💳' },
+        credit: { label: 'Кредитна картка', icon: '🏦' },
+        cash: { label: 'Готівка', icon: '💵' },
+        savings: { label: 'Скарбничка', icon: '🐷' }
+      };
+
+      const GRADIENTS = [
+        { id: 'grad-emerald', color: '#10b981' },
+        { id: 'grad-blue', color: '#3b82f6' },
+        { id: 'grad-dark', color: '#334155' },
+        { id: 'grad-purple', color: '#8b5cf6' },
+        { id: 'grad-amber', color: '#f59e0b' },
+        { id: 'grad-rose', color: '#f43f5e' },
+        { id: 'grad-teal', color: '#14b8a6' }
+      ];
+
+      const DEFAULT_CATEGORIES = [
+        // Expenses
+        { id: 'cat_food', name: 'Продукти', icon: '🛒', color: '#10b981', type: 'expense' },
+        { id: 'cat_auto', name: 'Авто і паливо', icon: '⛽', color: '#3b82f6', type: 'expense' },
+        { id: 'cat_cafe', name: 'Кафе і кава', icon: '☕', color: '#f59e0b', type: 'expense' },
+        { id: 'cat_home', name: 'Комунальні', icon: '🏠', color: '#8b5cf6', type: 'expense' },
+        { id: 'cat_health', name: 'Здоровʼя', icon: '💊', color: '#f43f5e', type: 'expense' },
+        { id: 'cat_clothes', name: 'Одяг', icon: '👕', color: '#ec4899', type: 'expense' },
+        { id: 'cat_fun', name: 'Розваги', icon: '🎬', color: '#06b6d4', type: 'expense' },
+        { id: 'cat_comm', name: 'Звʼязок', icon: '📱', color: '#6366f1', type: 'expense' },
+        { id: 'cat_pets', name: 'Улюбленці', icon: '🐱', color: '#f97316', type: 'expense' },
+        { id: 'cat_gifts', name: 'Подарунки', icon: '🎁', color: '#eab308', type: 'expense' },
+        { id: 'cat_edu', name: 'Навчання', icon: '📚', color: '#14b8a6', type: 'expense' },
+        { id: 'cat_other_exp', name: 'Інше', icon: '📦', color: '#64748b', type: 'expense' },
+        // Income
+        { id: 'cat_salary', name: 'Зарплата', icon: '💼', color: '#10b981', type: 'income' },
+        { id: 'cat_bonus', name: 'Премія', icon: '🏆', color: '#3b82f6', type: 'income' },
+        { id: 'cat_freelance', name: 'Підробіток', icon: '💻', color: '#8b5cf6', type: 'income' },
+        { id: 'cat_cashback', name: 'Кешбек', icon: '✨', color: '#f59e0b', type: 'income' },
+        { id: 'cat_other_inc', name: 'Інший дохід', icon: '💰', color: '#14b8a6', type: 'income' }
+      ];
+
+      const MONTH_NAMES = [
+        'січень', 'лютий', 'березень', 'квітень', 'травень', 'червень',
+        'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'
+      ];
+      const MONTH_SHORT = ['Січ','Лют','Бер','Кві','Тра','Чер','Лип','Сер','Вер','Жов','Лис','Гру'];
+
+      // UI Runtime State
+      let state = null;
+      let activeTab = 'home';
+      let selectedMonth = getCurrentMonthKey();
+      let analyticsPeriod = '6m'; // 1m, 3m, 6m, 1y, all
+      let analyticsDonutType = 'expense';
+      let analyticsTopType = 'expense';
+      let selectedChartMonth = null;
+      let debtFilterTab = 'lent'; // lent, borrowed, settled
+
+      // Helpers
+      function uid(prefix = 'id') {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+      function getCurrentMonthKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function shiftMonth(monthKey, delta) {
+        const [y, m] = monthKey.split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      }
+      function formatMonthLabel(monthKey) {
+        const [y, m] = monthKey.split('-').map(Number);
+        return MONTH_NAMES[m - 1] + ' ' + y;
+      }
+      function formatShortMonth(monthKey) {
+        const [y, m] = monthKey.split('-').map(Number);
+        return MONTH_SHORT[m - 1] + ' ' + String(y).slice(2);
+      }
+      function toUAH(amount, currency) {
+        const num = Number(amount) || 0;
+        if (currency === 'UAH' || !currency) return num;
+        const rate = (state && state.rates && state.rates[currency]) || (currency === 'USD' ? 41.5 : 44.5);
+        return num * rate;
+      }
+      function fmt(amount, currency = 'UAH', showSign = false) {
+        const num = Number(amount) || 0;
+        const abs = Math.abs(num);
+        const rounded = Math.round(abs * 100) / 100;
+        const parts = rounded.toFixed(rounded % 1 === 0 ? 0 : 2).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const sym = (CURRENCIES[currency] && CURRENCIES[currency].symbol) || '₴';
+        const sign = num < 0 ? '−' : (showSign && num > 0 ? '+' : '');
+        return sign + parts.join(',') + ' ' + sym;
+      }
+      function fmtCompact(amount) {
+        const num = Number(amount) || 0;
+        const abs = Math.abs(num);
+        const sign = num < 0 ? '−' : '';
+        if (abs >= 1000000) return sign + (abs / 1000000).toFixed(1) + 'М';
+        if (abs >= 1000) return sign + (abs / 1000).toFixed(abs >= 10000 ? 0 : 1) + 'к';
+        return sign + Math.round(abs);
+      }
+      function formatDateUA(iso) {
+        if (!iso) return '';
+        const [y, m, d] = iso.split('-').map(Number);
+        return `${String(d).padStart(2,'0')}.${String(m).padStart(2,'0')}.${y}`;
+      }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      // Demo Data Generator (6 months ending in current month)
+      function buildDemoState() {
+        const curM = getCurrentMonthKey();
+        const accounts = [
+          { id: 'acc_mono_deb', name: 'Monobank Біла', type: 'debit', currency: 'UAH', balance: 28450, creditLimit: 0, color: 'grad-dark', includeInTotal: true },
+          { id: 'acc_mono_cred', name: 'Monobank Чорна', type: 'credit', currency: 'UAH', balance: -6200, creditLimit: 40000, color: 'grad-purple', includeInTotal: true },
+          { id: 'acc_privat_cred', name: 'Приват Універсальна', type: 'credit', currency: 'UAH', balance: 3100, creditLimit: 25000, color: 'grad-emerald', includeInTotal: true },
+          { id: 'acc_cash', name: 'Готівка (гаманець)', type: 'cash', currency: 'UAH', balance: 8500, creditLimit: 0, color: 'grad-amber', includeInTotal: true },
+          { id: 'acc_usd_save', name: 'Подушка USD', type: 'savings', currency: 'USD', balance: 1450, creditLimit: 0, color: 'grad-blue', includeInTotal: true }
+        ];
+
+        const baseBudgets = {
+          cat_food: 12000,
+          cat_auto: 6500,
+          cat_cafe: 3000,
+          cat_home: 4500,
+          cat_health: 2000,
+          cat_clothes: 3500,
+          cat_fun: 2500,
+          cat_comm: 700,
+          cat_pets: 1400,
+          cat_gifts: 2000
+        };
+
+        const budgets = {};
+        const transactions = [];
+        const txTemplates = [
+          { type: 'income', cat: 'cat_salary', acc: 'acc_mono_deb', day: 5, base: 46000, note: 'Основна зарплата' },
+          { type: 'income', cat: 'cat_bonus', acc: 'acc_mono_deb', day: 20, base: 11500, note: 'Бонус за KPI' },
+          { type: 'income', cat: 'cat_cashback', acc: 'acc_mono_cred', day: 28, base: 680, note: 'Кешбек за місяць' },
+          { type: 'expense', cat: 'cat_home', acc: 'acc_mono_deb', day: 6, base: 4250, note: 'Комунальні послуги' },
+          { type: 'expense', cat: 'cat_food', acc: 'acc_mono_cred', day: 3, base: 3100, note: 'Сільпо — продукти на тиждень' },
+          { type: 'expense', cat: 'cat_food', acc: 'acc_mono_cred', day: 11, base: 2950, note: 'АТБ та ринок' },
+          { type: 'expense', cat: 'cat_food', acc: 'acc_mono_deb', day: 18, base: 3400, note: 'Новус — продукти' },
+          { type: 'expense', cat: 'cat_food', acc: 'acc_cash', day: 24, base: 1850, note: 'Фрукти, овочі, мʼясо' },
+          { type: 'expense', cat: 'cat_auto', acc: 'acc_mono_cred', day: 7, base: 2600, note: 'АЗС WOG — повний бак' },
+          { type: 'expense', cat: 'cat_auto', acc: 'acc_mono_deb', day: 19, base: 2400, note: 'ОККО + мийка' },
+          { type: 'expense', cat: 'cat_cafe', acc: 'acc_mono_cred', day: 9, base: 920, note: 'Вечеря у кафе' },
+          { type: 'expense', cat: 'cat_cafe', acc: 'acc_cash', day: 15, base: 640, note: 'Кава і десерти' },
+          { type: 'expense', cat: 'cat_cafe', acc: 'acc_mono_cred', day: 23, base: 1180, note: 'Суші на вихідні' },
+          { type: 'expense', cat: 'cat_comm', acc: 'acc_mono_deb', day: 8, base: 650, note: 'Мобільний звʼязок та інтернет' },
+          { type: 'expense', cat: 'cat_pets', acc: 'acc_mono_deb', day: 12, base: 1320, note: 'Корм та наповнювач для кота' },
+          { type: 'expense', cat: 'cat_health', acc: 'acc_privat_cred', day: 14, base: 1450, note: 'Аптека та вітаміни' },
+          { type: 'expense', cat: 'cat_fun', acc: 'acc_mono_cred', day: 17, base: 1750, note: 'Кіно та відпочинок' },
+          { type: 'expense', cat: 'cat_clothes', acc: 'acc_mono_deb', day: 21, base: 2900, note: 'Оновлення гардеробу' }
+        ];
+
+        const factors = [0.92, 1.05, 0.96, 1.08, 0.98, 0.86];
+        const todayDay = new Date().getDate();
+
+        for (let i = 5; i >= 0; i--) {
+          const mk = shiftMonth(curM, -i);
+          budgets[mk] = { ...baseBudgets };
+          const f = factors[5 - i];
+          txTemplates.forEach((tpl, idx) => {
+            if (i === 0 && tpl.day > todayDay) return;
+            const jitter = 0.88 + (((idx * 17 + i * 31) % 25) / 100);
+            const amt = Math.round((tpl.base * f * jitter) / 10) * 10;
+            const dateStr = mk + '-' + String(Math.min(tpl.day, 28)).padStart(2, '0');
+            transactions.push({
+              id: 'demo_tx_' + mk + '_' + idx,
+              type: tpl.type,
+              amount: amt,
+              currency: 'UAH',
+              accountId: tpl.acc,
+              categoryId: tpl.cat,
+              date: dateStr,
+              note: tpl.note
+            });
+          });
+        }
+
+        const debts = [
+          {
+            id: 'debt_1',
+            type: 'lent',
+            person: 'Олександр К.',
+            amount: 5000,
+            paid: 1500,
+            currency: 'UAH',
+            date: shiftMonth(curM, -1) + '-12',
+            dueDate: shiftMonth(curM, 1) + '-10',
+            note: 'Позичив на ремонт авто',
+            history: [{ date: curM + '-02', amount: 1500, note: 'Часткове повернення' }]
+          },
+          {
+            id: 'debt_2',
+            type: 'borrowed',
+            person: 'Сергій',
+            amount: 3000,
+            paid: 0,
+            currency: 'UAH',
+            date: curM + '-04',
+            dueDate: shiftMonth(curM, 1) + '-01',
+            note: 'Спільна покупка подарунка',
+            history: []
+          }
+        ];
+
+        return {
+          version: 3,
+          theme: 'dark',
+          isDemo: true,
+          rates: { USD: 41.5, EUR: 44.5 },
+          accounts,
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          transactions,
+          budgets,
+          debts
+        };
+      }
+
+      function buildEmptyState() {
+        return {
+          version: 3,
+          theme: state ? state.theme : 'dark',
+          isDemo: false,
+          rates: state ? { ...state.rates } : { USD: 41.5, EUR: 44.5 },
+          accounts: [
+            { id: uid('acc'), name: 'Основна картка', type: 'debit', currency: 'UAH', balance: 0, creditLimit: 0, color: 'grad-blue', includeInTotal: true },
+            { id: uid('acc'), name: 'Готівка', type: 'cash', currency: 'UAH', balance: 0, creditLimit: 0, color: 'grad-emerald', includeInTotal: true }
+          ],
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          transactions: [],
+          budgets: {},
+          debts: []
+        };
+      }
+
+      function migrateAndLoad() {
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (const k of LEGACY_KEYS) {
+            const old = localStorage.getItem(k);
+            if (old) { raw = old; break; }
+          }
+        }
+        if (!raw) {
+          state = buildDemoState();
+          saveState();
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          state = {
+            version: 3,
+            theme: parsed.theme || 'dark',
+            isDemo: Boolean(parsed.isDemo),
+            rates: { USD: 41.5, EUR: 44.5, ...(parsed.rates || {}) },
+            accounts: Array.isArray(parsed.accounts) ? parsed.accounts.map(a => ({
+              id: a.id || uid('acc'),
+              name: a.name || 'Рахунок',
+              type: ACCOUNT_TYPES[a.type] ? a.type : (a.type === 'card' ? 'debit' : 'debit'),
+              currency: CURRENCIES[a.currency] ? a.currency : 'UAH',
+              balance: Number(a.balance) || 0,
+              creditLimit: Number(a.creditLimit) || 0,
+              color: a.color || 'grad-blue',
+              includeInTotal: a.includeInTotal !== false
+            })) : [],
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            budgets: parsed.budgets && typeof parsed.budgets === 'object' ? parsed.budgets : {},
+            debts: Array.isArray(parsed.debts) ? parsed.debts.map(d => ({
+              ...d,
+              amount: Number(d.amount) || 0,
+              paid: Number(d.paid) || 0,
+              currency: CURRENCIES[d.currency] ? d.currency : 'UAH',
+              history: Array.isArray(d.history) ? d.history : []
+            })) : []
+          };
+          saveState();
+        } catch (e) {
+          console.error('Migration fallback:', e);
+          state = buildDemoState();
+          saveState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Помилка збереження у памʼять браузера');
+        }
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('btnTheme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0b1120' : '#f1f5f9');
+      }
+
+      // Core Financial Calculations
+      function getAccountById(id) { return state.accounts.find(a => a.id === id); }
+      function getCategoryById(id) {
+        return state.categories.find(c => c.id === id) || { id: 'unknown', name: 'Без категорії', icon: '📌', color: '#64748b', type: 'expense' };
+      }
+
+      function getCreditStats(acc) {
+        const bal = Number(acc.balance) || 0;
+        const limit = Number(acc.creditLimit) || 0;
+        const used = bal < 0 ? Math.min(limit, Math.abs(bal)) : 0;
+        const ownFunds = bal > 0 ? bal : 0;
+        const available = Math.max(0, bal + limit);
+        const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
+        return { bal, limit, used, ownFunds, available, pct };
+      }
+
+      function getGlobalBalancesUAH() {
+        let totalNet = 0, cards = 0, cash = 0, savings = 0;
+        let totalCreditLimit = 0, totalCreditUsed = 0, totalCreditAvail = 0, creditCardsCount = 0;
+
+        state.accounts.forEach(acc => {
+          const balUAH = toUAH(acc.balance, acc.currency);
+          if (acc.includeInTotal !== false) {
+            totalNet += balUAH;
+            if (acc.type === 'cash') cash += balUAH;
+            else if (acc.type === 'savings') savings += balUAH;
+            else cards += balUAH;
+          }
+          if (acc.type === 'credit') {
+            creditCardsCount++;
+            const cs = getCreditStats(acc);
+            totalCreditLimit += toUAH(cs.limit, acc.currency);
+            totalCreditUsed += toUAH(cs.used, acc.currency);
+            totalCreditAvail += toUAH(cs.available, acc.currency);
+          }
+        });
+
+        return { totalNet, cards, cash, savings, totalCreditLimit, totalCreditUsed, totalCreditAvail, creditCardsCount };
+      }
+
+      function getMonthTransactions(monthKey) {
+        return state.transactions
+          .filter(t => t.date && t.date.startsWith(monthKey))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id));
+      }
+
+      function getMonthSummary(monthKey) {
+        const txs = getMonthTransactions(monthKey);
+        let income = 0, expense = 0;
+        const byCatExp = {}, byCatInc = {};
+        txs.forEach(t => {
+          const uah = toUAH(t.amount, t.currency);
+          if (t.type === 'income') {
+            income += uah;
+            byCatInc[t.categoryId] = (byCatInc[t.categoryId] || 0) + uah;
+          } else if (t.type === 'expense') {
+            expense += uah;
+            byCatExp[t.categoryId] = (byCatExp[t.categoryId] || 0) + uah;
+          }
+        });
+        const planMap = state.budgets[monthKey] || {};
+        let plannedTotal = 0;
+        let remainingPlannedObligations = 0;
+        Object.keys(planMap).forEach(catId => {
+          const p = Number(planMap[catId]) || 0;
+          if (p > 0) {
+            plannedTotal += p;
+            const spent = byCatExp[catId] || 0;
+            remainingPlannedObligations += Math.max(0, p - spent);
+          }
+        });
+
+        const remainingPlan = plannedTotal - expense;
+        const [y, m] = monthKey.split('-').map(Number);
+        const daysInMonth = new Date(y, m, 0).getDate();
+        const now = new Date();
+        let daysLeft = daysInMonth;
+        if (now.getFullYear() === y && (now.getMonth() + 1) === m) {
+          daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
+        } else if (new Date(y, m - 1, 1) < new Date(now.getFullYear(), now.getMonth(), 1)) {
+          daysLeft = 1;
+        }
+        const safePerDay = remainingPlan > 0 ? remainingPlan / daysLeft : 0;
+
+        return { txs, income, expense, byCatExp, byCatInc, planMap, plannedTotal, remainingPlan, remainingPlannedObligations, safePerDay, daysLeft };
+      }
+
+      // Render Orchestrator
+      function renderAll() {
+        applyTheme();
+        document.getElementById('currentMonthLabel').textContent = formatMonthLabel(selectedMonth);
+        document.getElementById('monthBar').style.display = (activeTab === 'home' || activeTab === 'budget') ? 'flex' : 'none';
+        document.getElementById('demoBannerBtn').style.display = state.isDemo ? 'inline-block' : 'none';
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === activeTab);
+        });
+        document.querySelectorAll('.view').forEach(v => {
+          v.classList.toggle('active', v.id === 'view-' + activeTab);
+        });
+
+        if (activeTab === 'home') renderHome();
+        else if (activeTab === 'budget') renderBudget();
+        else if (activeTab === 'analytics') renderAnalytics();
+        else if (activeTab === 'accounts') renderAccounts();
+        else if (activeTab === 'debts') renderDebts();
+      }
+
+      // Visual Account Card HTML Helper
+      function renderBankCardHTML(acc, fullWidth = false) {
+        const isCredit = acc.type === 'credit';
+        const cs = isCredit ? getCreditStats(acc) : null;
+        const barColor = cs ? (cs.pct < 50 ? '#34d399' : cs.pct < 80 ? '#fbbf24' : '#fb7185') : '#34d399';
+        const uahNote = acc.currency !== 'UAH' ? `≈ ${fmt(toUAH(acc.balance, acc.currency))}` : (acc.includeInTotal === false ? 'Не в балансі' : ACCOUNT_TYPES[acc.type].label);
+
+        return `
+          <div class="bank-card ${esc(acc.color || 'grad-blue')} ${fullWidth ? 'full-width' : ''}" data-edit-acc="${esc(acc.id)}">
+            <div>
+              <div class="bank-card-top">
+                <div class="bank-card-name">${ACCOUNT_TYPES[acc.type].icon} ${esc(acc.name)}</div>
+                <span class="bank-card-badge ${isCredit ? 'credit' : ''}">${isCredit ? 'Кредитна' : esc(acc.currency)}</span>
+              </div>
+              <div class="bank-card-bal">${fmt(acc.balance, acc.currency)}</div>
+              <div class="bank-card-sub">${isCredit ? (acc.balance < 0 ? 'Борг по ліміту' : 'Власні кошти') : uahNote}</div>
+            </div>
+            ${isCredit ? `
+              <div class="credit-meta">
+                <div class="credit-row">
+                  <span>Ліміт: <b>${fmt(cs.limit, acc.currency)}</b></span>
+                  <span>Доступно: <b>${fmt(cs.available, acc.currency)}</b></span>
+                </div>
+                <div class="credit-row" style="margin-bottom:2px; font-size:10.5px; opacity:0.85;">
+                  <span>Використано: ${fmt(cs.used, acc.currency)}</span>
+                  <span>${Math.round(cs.pct)}%</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${cs.pct}%; background:${barColor};"></div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // VIEW 1: HOME
+      function renderHome() {
+        const g = getGlobalBalancesUAH();
+        const ms = getMonthSummary(selectedMonth);
+        const freeAbovePlan = g.totalNet - ms.remainingPlannedObligations;
+
+        const topBudgetCats = state.categories
+          .filter(c => c.type === 'expense')
+          .map(c => ({
+            cat: c,
+            plan: Number(ms.planMap[c.id]) || 0,
+            spent: ms.byCatExp[c.id] || 0
+          }))
+          .filter(x => x.plan > 0 || x.spent > 0)
+          .sort((a, b) => b.spent - a.spent)
+          .slice(0, 5);
+
+        const recentTxs = ms.txs.slice(0, 8);
+
+        const html = `
+          <div class="card hero-card">
+            <div class="hero-label">
+              <span>Загальний баланс (власні кошти)</span>
+              <span>UAH</span>
+            </div>
+            <div class="hero-amount">${fmt(g.totalNet)}</div>
+            <div class="hero-splits">
+              <div class="hero-split-box">
+                <span class="hero-split-label">💳 Картки</span>
+                <span class="hero-split-val">${fmt(g.cards)}</span>
+              </div>
+              <div class="hero-split-box">
+                <span class="hero-split-label">💵 Готівка</span>
+                <span class="hero-split-val">${fmt(g.cash)}</span>
+              </div>
+              <div class="hero-split-box">
+                <span class="hero-split-label">🐷 Запаси</span>
+                <span class="hero-split-val">${fmt(g.savings)}</span>
+              </div>
+            </div>
+            <div class="hero-flows">
+              <div class="flow-pill">
+                <div class="flow-dot in">↓</div>
+                <div class="flow-text">
+                  <span class="flow-lbl">Доходи за місяць</span>
+                  <span class="flow-num">${fmt(ms.income, 'UAH', true)}</span>
+                </div>
+              </div>
+              <div class="flow-pill">
+                <div class="flow-dot out">↑</div>
+                <div class="flow-text">
+                  <span class="flow-lbl">Витрати за місяць</span>
+                  <span class="flow-num">${fmt(-ms.expense)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Free Cash Block -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💡 Вільні кошти</div>
+              <button class="link-btn" onclick="window.__goTab('budget')">План бюджету →</button>
+            </div>
+            <div class="metrics-grid-3">
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Залишок за планом</span>
+                <span class="metric-mini-val ${ms.remainingPlan >= 0 ? 'text-green' : 'text-red'}">${fmt(ms.remainingPlan)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Вільні понад план</span>
+                <span class="metric-mini-val ${freeAbovePlan >= 0 ? 'text-blue' : 'text-red'}">${fmt(freeAbovePlan)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Безпечно / день</span>
+                <span class="metric-mini-val">${fmt(ms.safePerDay)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${g.creditCardsCount > 0 ? `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">🏦 Кредитні ліміти (${g.creditCardsCount})</div>
+                <button class="link-btn" onclick="window.__goTab('accounts')">Детальніше →</button>
+              </div>
+              <div class="metrics-grid-3">
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Загальний ліміт</span>
+                  <span class="metric-mini-val">${fmt(g.totalCreditLimit)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Використано</span>
+                  <span class="metric-mini-val ${g.totalCreditUsed > 0 ? 'text-amber' : 'text-green'}">${fmt(g.totalCreditUsed)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Доступно</span>
+                  <span class="metric-mini-val text-green">${fmt(g.totalCreditAvail)}</span>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-top:10px;">
+                <div class="progress-fill" style="width:${g.totalCreditLimit > 0 ? Math.min(100, (g.totalCreditUsed / g.totalCreditLimit) * 100) : 0}%; background:${(g.totalCreditUsed / (g.totalCreditLimit || 1)) > 0.75 ? 'var(--red)' : 'var(--amber)'};"></div>
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Accounts Carousel -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="card-title">💳 Мої рахунки</span>
+            <button class="link-btn" id="homeAddAccBtn">+ Додати</button>
+          </div>
+          <div class="cards-carousel">
+            ${state.accounts.length ? state.accounts.map(a => renderBankCardHTML(a, false)).join('') : '<div class="card" style="min-width:100%;">Додайте ваш перший рахунок</div>'}
+          </div>
+
+          <!-- Quick Budget Overview -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🎯 Категорії бюджету</div>
+              <button class="link-btn" onclick="window.__goTab('budget')">Усі категорії</button>
+            </div>
+            ${topBudgetCats.length ? topBudgetCats.map(item => {
+              const pct = item.plan > 0 ? Math.min(100, (item.spent / item.plan) * 100) : 100;
+              const rem = item.plan - item.spent;
+              const barCol = item.plan === 0 ? 'var(--blue)' : (rem < 0 ? 'var(--red)' : pct > 80 ? 'var(--amber)' : 'var(--accent)');
+              return `
+                <div class="budget-row">
+                  <div class="budget-top">
+                    <div class="budget-name-wrap">
+                      <div class="budget-ico" style="background:${item.cat.color}22;">${item.cat.icon}</div>
+                      <div>
+                        <div class="item-title">${esc(item.cat.name)}</div>
+                        <div class="item-sub">${item.plan > 0 ? (rem >= 0 ? 'Ще можна: ' + fmt(rem) : 'Перевитрата: ' + fmt(Math.abs(rem))) : 'Ліміт не задано'}</div>
+                      </div>
+                    </div>
+                    <div class="budget-nums">
+                      <div class="budget-spent">${fmt(item.spent)}</div>
+                      <div class="item-sub">${item.plan > 0 ? 'з ' + fmt(item.plan) : ''}</div>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%; background:${barCol};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div class="empty-state">За цей місяць ще немає витрат чи плану</div>'}
+          </div>
+
+          <!-- Recent Transactions -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🕒 Останні операції</div>
+              <button class="link-btn" id="homeAllTxLink">Усі (${ms.txs.length})</button>
+            </div>
+            ${recentTxs.length ? recentTxs.map(renderTxRowHTML).join('') : '<div class="empty-state"><span class="big">✨</span>Операцій за цей місяць ще немає.<br>Натисніть <b>+</b>, щоб додати першу!</div>'}
+          </div>
+        `;
+
+        const root = document.getElementById('view-home');
+        root.innerHTML = html;
+        bindCommonClicks(root);
+        const addBtn = document.getElementById('homeAddAccBtn');
+        if (addBtn) addBtn.onclick = () => openAccountModal();
+        const allLink = document.getElementById('homeAllTxLink');
+        if (allLink) allLink.onclick = () => openAllTransactionsModal();
+      }
+
+      function renderTxRowHTML(tx) {
+        const acc = getAccountById(tx.accountId);
+        if (tx.type === 'transfer') {
+          const toAcc = getAccountById(tx.toAccountId);
+          return `
+            <div class="list-item" data-edit-tx="${esc(tx.id)}">
+              <div class="cat-ico" style="background:var(--blue-soft);">🔄</div>
+              <div class="item-main">
+                <div class="item-title">Переказ: ${esc(acc ? acc.name : '?')} → ${esc(toAcc ? toAcc.name : '?')}</div>
+                <div class="item-sub">${esc(tx.note || 'Переказ між рахунками')}</div>
+              </div>
+              <div class="item-right">
+                <div class="item-amount text-blue">${fmt(tx.amount, tx.currency)}</div>
+                <div class="item-date">${formatDateUA(tx.date)}</div>
+              </div>
+            </div>
+          `;
+        }
+        const cat = getCategoryById(tx.categoryId);
+        const isInc = tx.type === 'income';
+        return `
+          <div class="list-item" data-edit-tx="${esc(tx.id)}">
+            <div class="cat-ico" style="background:${cat.color}22;">${cat.icon}</div>
+            <div class="item-main">
+              <div class="item-title">${esc(cat.name)}</div>
+              <div class="item-sub">${esc(acc ? acc.name : 'Рахунок')}${tx.note ? ' • ' + esc(tx.note) : ''}</div>
+            </div>
+            <div class="item-right">
+              <div class="item-amount ${isInc ? 'text-green' : ''}">${fmt(isInc ? tx.amount : -tx.amount, tx.currency, isInc)}</div>
+              <div class="item-date">${formatDateUA(tx.date)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // VIEW 2: BUDGET
+      function renderBudget() {
+        const ms = getMonthSummary(selectedMonth);
+        const expCats = state.categories.filter(c => c.type === 'expense');
+        const totalPct = ms.plannedTotal > 0 ? Math.min(100, (ms.expense / ms.plannedTotal) * 100) : 0;
+
+        const html = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">📊 План бюджету</div>
+              <button class="btn btn-subtle btn-sm" id="copyPrevBudgetBtn">📋 З минулого міс.</button>
+            </div>
+            <div class="metrics-grid-3" style="margin-bottom:12px;">
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Заплановано</span>
+                <span class="metric-mini-val">${fmt(ms.plannedTotal)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Витрачено</span>
+                <span class="metric-mini-val ${ms.expense > ms.plannedTotal && ms.plannedTotal > 0 ? 'text-red' : ''}">${fmt(ms.expense)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Залишилось</span>
+                <span class="metric-mini-val ${ms.remainingPlan >= 0 ? 'text-green' : 'text-red'}">${fmt(ms.remainingPlan)}</span>
+              </div>
+            </div>
+            <div class="progress-track" style="height:10px; margin-bottom:8px;">
+              <div class="progress-fill" style="width:${totalPct}%; background:${ms.remainingPlan < 0 ? 'var(--red)' : totalPct > 85 ? 'var(--amber)' : 'var(--accent)'};"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary);">
+              <span>Використано ${Math.round(totalPct)}% плану</span>
+              <span>Безпечно/день (${ms.daysLeft} дн.): <b>${fmt(ms.safePerDay)}</b></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Ліміти за категоріями</div>
+              <button class="link-btn" id="budgetAddCatBtn">+ Категорія</button>
+            </div>
+            ${expCats.map(cat => {
+              const plan = Number(ms.planMap[cat.id]) || 0;
+              const spent = ms.byCatExp[cat.id] || 0;
+              const rem = plan - spent;
+              const pct = plan > 0 ? Math.min(100, (spent / plan) * 100) : (spent > 0 ? 100 : 0);
+              const barCol = plan === 0 ? 'var(--blue)' : (rem < 0 ? 'var(--red)' : pct > 80 ? 'var(--amber)' : 'var(--accent)');
+              return `
+                <div class="budget-row">
+                  <div class="budget-top">
+                    <div class="budget-name-wrap">
+                      <div class="budget-ico" style="background:${cat.color}22;">${cat.icon}</div>
+                      <div>
+                        <div class="item-title">${esc(cat.name)}</div>
+                        <div class="item-sub">
+                          Витрачено: <b>${fmt(spent)}</b>
+                          ${plan > 0 ? (rem >= 0 ? ` • <span class="text-green">ще ${fmt(rem)}</span>` : ` • <span class="text-red">перевитрата ${fmt(Math.abs(rem))}</span>`) : ''}
+                        </div>
+                      </div>
+                    </div>
+                    <button class="budget-plan-btn" data-edit-plan="${esc(cat.id)}">
+                      ${plan > 0 ? fmt(plan) : '+ Ліміт'}
+                    </button>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%; background:${barCol};"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const root = document.getElementById('view-budget');
+        root.innerHTML = html;
+
+        document.getElementById('copyPrevBudgetBtn').onclick = () => {
+          const prevM = shiftMonth(selectedMonth, -1);
+          const prevPlan = state.budgets[prevM];
+          if (!prevPlan || !Object.keys(prevPlan).length) {
+            showToast('У попередньому місяці план не заповнено');
+            return;
+          }
+          state.budgets[selectedMonth] = { ...prevPlan };
+          saveState();
+          renderBudget();
+          showToast('План скопійовано з ' + formatMonthLabel(prevM));
+        };
+
+        document.getElementById('budgetAddCatBtn').onclick = () => openCategoryModal('expense');
+
+        root.querySelectorAll('[data-edit-plan]').forEach(btn => {
+          btn.onclick = () => openEditBudgetPlanModal(btn.dataset.editPlan);
+        });
+      }
+
+      function openEditBudgetPlanModal(catId) {
+        const cat = getCategoryById(catId);
+        const curVal = (state.budgets[selectedMonth] && state.budgets[selectedMonth][catId]) || '';
+        openModal(`Ліміт: ${cat.icon} ${cat.name}`, `
+          <div class="form-group">
+            <label class="form-label">Запланована сума на ${formatMonthLabel(selectedMonth)} (₴)</label>
+            <input type="number" inputmode="decimal" class="form-input amount-input" id="planLimitInput" value="${curVal}" placeholder="0">
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-subtle" style="flex:1;" id="clearPlanBtn">Прибрати</button>
+            <button class="btn btn-primary" style="flex:2;" id="savePlanBtn">Зберегти ліміт</button>
+          </div>
+        `);
+        const inp = document.getElementById('planLimitInput');
+        inp.focus();
+        document.getElementById('savePlanBtn').onclick = () => {
+          const val = Math.max(0, Number(inp.value) || 0);
+          if (!state.budgets[selectedMonth]) state.budgets[selectedMonth] = {};
+          if (val > 0) state.budgets[selectedMonth][catId] = val;
+          else delete state.budgets[selectedMonth][catId];
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Ліміт оновлено');
+        };
+        document.getElementById('clearPlanBtn').onclick = () => {
+          if (state.budgets[selectedMonth]) delete state.budgets[selectedMonth][catId];
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Ліміт прибрано');
+        };
+      }
+
+      // VIEW 3: ANALYTICS
+      function getAnalyticsDateRange(period) {
+        const now = new Date();
+        const endY = now.getFullYear(), endM = now.getMonth() + 1;
+        const endMonthKey = endY + '-' + String(endM).padStart(2, '0');
+        let monthsCount = 6;
+        if (period === '1m') monthsCount = 1;
+        else if (period === '3m') monthsCount = 3;
+        else if (period === '6m') monthsCount = 6;
+        else if (period === '1y') monthsCount = 12;
+        else {
+          // all
+          const allMonths = Array.from(new Set(state.transactions.map(t => (t.date || '').slice(0, 7)).filter(Boolean))).sort();
+          if (!allMonths.length) return { months: [endMonthKey], prevMonths: [shiftMonth(endMonthKey, -1)] };
+          const months = [];
+          let cur = allMonths[0];
+          while (cur <= endMonthKey && months.length < 36) {
+            months.push(cur);
+            cur = shiftMonth(cur, 1);
+          }
+          return { months, prevMonths: [] };
+        }
+        const months = [];
+        for (let i = monthsCount - 1; i >= 0; i--) months.push(shiftMonth(endMonthKey, -i));
+        const prevMonths = [];
+        for (let i = monthsCount * 2 - 1; i >= monthsCount; i--) prevMonths.push(shiftMonth(endMonthKey, -i));
+        return { months, prevMonths };
+      }
+
+      function renderAnalytics() {
+        const { months, prevMonths } = getAnalyticsDateRange(analyticsPeriod);
+        const monthSet = new Set(months);
+        const prevSet = new Set(prevMonths);
+
+        const txs = state.transactions.filter(t => t.date && monthSet.has(t.date.slice(0, 7)));
+        const prevTxs = state.transactions.filter(t => t.date && prevSet.has(t.date.slice(0, 7)));
+
+        let totalInc = 0, totalExp = 0, prevInc = 0, prevExp = 0;
+        const byMonth = {};
+        months.forEach(m => byMonth[m] = { inc: 0, exp: 0 });
+        const catExp = {}, catInc = {}, prevCatExp = {}, prevCatInc = {};
+
+        txs.forEach(t => {
+          const uah = toUAH(t.amount, t.currency);
+          const mk = t.date.slice(0, 7);
+          if (t.type === 'income') {
+            totalInc += uah;
+            if (byMonth[mk]) byMonth[mk].inc += uah;
+            if (!catInc[t.categoryId]) catInc[t.categoryId] = { sum: 0, count: 0 };
+            catInc[t.categoryId].sum += uah;
+            catInc[t.categoryId].count++;
+          } else if (t.type === 'expense') {
+            totalExp += uah;
+            if (byMonth[mk]) byMonth[mk].exp += uah;
+            if (!catExp[t.categoryId]) catExp[t.categoryId] = { sum: 0, count: 0 };
+            catExp[t.categoryId].sum += uah;
+            catExp[t.categoryId].count++;
+          }
+        });
+
+        prevTxs.forEach(t => {
+          const uah = toUAH(t.amount, t.currency);
+          if (t.type === 'income') {
+            prevInc += uah;
+            prevCatInc[t.categoryId] = (prevCatInc[t.categoryId] || 0) + uah;
+          } else if (t.type === 'expense') {
+            prevExp += uah;
+            prevCatExp[t.categoryId] = (prevCatExp[t.categoryId] || 0) + uah;
+          }
+        });
+
+        const netFlow = totalInc - totalExp;
+        const savingsRate = totalInc > 0 ? ((totalInc - totalExp) / totalInc) * 100 : 0;
+
+        // Days count for daily average
+        const totalDays = Math.max(1, months.length === 1 ? new Date().getDate() : months.length * 30);
+        const avgDaily = totalExp / totalDays;
+
+        const incDelta = prevInc > 0 ? ((totalInc - prevInc) / prevInc) * 100 : null;
+        const expDelta = prevExp > 0 ? ((totalExp - prevExp) / prevExp) * 100 : null;
+
+        if (!selectedChartMonth || !monthSet.has(selectedChartMonth)) {
+          selectedChartMonth = months[months.length - 1];
+        }
+        const selMData = byMonth[selectedChartMonth] || { inc: 0, exp: 0 };
+
+        // 1. Build Monthly Bar + Net Line SVG
+        const chartMonths = months.slice(-12);
+        const maxVal = Math.max(1000, ...chartMonths.map(m => Math.max(byMonth[m].inc, byMonth[m].exp)));
+        const svgW = 360, svgH = 190, padL = 38, padR = 12, padT = 16, padB = 28;
+        const plotW = svgW - padL - padR;
+        const plotH = svgH - padT - padB;
+        const step = plotW / Math.max(1, chartMonths.length);
+        const barW = Math.min(18, Math.max(6, step * 0.30));
+
+        let gridLines = '';
+        for (let g = 0; g <= 3; g++) {
+          const y = padT + (plotH / 3) * g;
+          const val = maxVal * (1 - g / 3);
+          gridLines += `<line x1="${padL}" y1="${y}" x2="${svgW - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3"/>`;
+          gridLines += `<text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9" fill="var(--text-muted)">${fmtCompact(val)}</text>`;
+        }
+
+        let barsSVG = '';
+        const netPoints = [];
+        chartMonths.forEach((m, i) => {
+          const d = byMonth[m];
+          const cx = padL + step * i + step / 2;
+          const incH = (d.inc / maxVal) * plotH;
+          const expH = (d.exp / maxVal) * plotH;
+          const isSel = m === selectedChartMonth;
+          if (isSel) {
+            barsSVG += `<rect x="${cx - step * 0.44}" y="${padT}" width="${step * 0.88}" height="${plotH}" rx="6" fill="var(--blue-soft)" opacity="0.65"/>`;
+          }
+          barsSVG += `<rect x="${cx - barW - 1.5}" y="${padT + plotH - incH}" width="${barW}" height="${Math.max(1, incH)}" rx="3" fill="#10b981"/>`;
+          barsSVG += `<rect x="${cx + 1.5}" y="${padT + plotH - expH}" width="${barW}" height="${Math.max(1, expH)}" rx="3" fill="#f43f5e"/>`;
+          barsSVG += `<text x="${cx}" y="${svgH - 8}" text-anchor="middle" font-size="9.5" font-weight="${isSel ? '700' : '500'}" fill="${isSel ? 'var(--text)' : 'var(--text-muted)'}">${MONTH_SHORT[Number(m.split('-')[1]) - 1]}</text>`;
+          barsSVG += `<rect x="${cx - step / 2}" y="${padT}" width="${step}" height="${plotH + 22}" fill="transparent" style="cursor:pointer;" data-chart-month="${m}"/>`;
+
+          const netVal = Math.max(0, d.inc - d.exp);
+          const ny = padT + plotH - (netVal / maxVal) * plotH;
+          netPoints.push({ x: cx, y: ny });
+        });
+
+        const polylineStr = netPoints.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const netLineSVG = netPoints.length > 1
+          ? `<polyline fill="none" stroke="#3b82f6" stroke-width="2" points="${polylineStr}" pointer-events="none"/>` +
+            netPoints.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#3b82f6" pointer-events="none"/>`).join('')
+          : '';
+
+        // 2. Build Donut Chart SVG
+        const donutMap = analyticsDonutType === 'expense' ? catExp : catInc;
+        const prevDonutMap = analyticsDonutType === 'expense' ? prevCatExp : prevCatInc;
+        const donutTotal = analyticsDonutType === 'expense' ? totalExp : totalInc;
+        const donutEntries = Object.keys(donutMap)
+          .map(cid => ({ cat: getCategoryById(cid), sum: donutMap[cid].sum, count: donutMap[cid].count, prev: prevDonutMap[cid] || 0 }))
+          .sort((a, b) => b.sum - a.sum);
+
+        const radius = 64, circ = 2 * Math.PI * radius;
+        let offset = 0;
+        const donutSlices = donutEntries.map(item => {
+          const share = donutTotal > 0 ? item.sum / donutTotal : 0;
+          const dash = share * circ;
+          const seg = `<circle cx="90" cy="90" r="${radius}" fill="none" stroke="${item.cat.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)" style="cursor:pointer;" data-drill-cat="${esc(item.cat.id)}"/>`;
+          offset += dash;
+          return seg;
+        }).join('');
+
+        // 3. Build Daily Spending Histogram (latest month in range)
+        const histMonth = months[months.length - 1];
+        const [hy, hm] = histMonth.split('-').map(Number);
+        const daysInHist = new Date(hy, hm, 0).getDate();
+        const dailySums = new Array(daysInHist).fill(0);
+        state.transactions.forEach(t => {
+          if (t.type === 'expense' && t.date && t.date.startsWith(histMonth)) {
+            const dayIdx = Number(t.date.slice(8, 10)) - 1;
+            if (dayIdx >= 0 && dayIdx < daysInHist) dailySums[dayIdx] += toUAH(t.amount, t.currency);
+          }
+        });
+        const maxDay = Math.max(500, ...dailySums);
+        const avgDayMonth = dailySums.reduce((a, b) => a + b, 0) / Math.max(1, daysInHist);
+        const peakDayVal = Math.max(...dailySums);
+        const peakDayIdx = dailySums.indexOf(peakDayVal) + 1;
+        const dw = 360, dh = 120, dPadL = 8, dPadR = 8, dPadT = 12, dPadB = 20;
+        const dPlotW = dw - dPadL - dPadR, dPlotH = dh - dPadT - dPadB;
+        const dStep = dPlotW / daysInHist;
+        const avgLineY = dPadT + dPlotH - (avgDayMonth / maxDay) * dPlotH;
+        const dailyBarsSVG = dailySums.map((val, idx) => {
+          const bh = (val / maxDay) * dPlotH;
+          const x = dPadL + idx * dStep + 1;
+          const col = val === peakDayVal && val > 0 ? '#f43f5e' : '#3b82f6';
+          const lbl = (idx + 1 === 1 || (idx + 1) % 5 === 0 || idx + 1 === daysInHist)
+            ? `<text x="${x + dStep/2 - 1}" y="${dh - 5}" text-anchor="middle" font-size="8.5" fill="var(--text-muted)">${idx + 1}</text>` : '';
+          return `<rect x="${x.toFixed(1)}" y="${(dPadT + dPlotH - bh).toFixed(1)}" width="${Math.max(2, dStep - 2).toFixed(1)}" height="${Math.max(1, bh).toFixed(1)}" rx="2" fill="${col}" opacity="${val > 0 ? 0.9 : 0.25}"/>` + lbl;
+        }).join('');
+
+        // 4. Plan vs Fact (current selected month)
+        const latestMS = getMonthSummary(histMonth);
+        const pvfItems = Object.keys(latestMS.planMap)
+          .map(cid => ({ cat: getCategoryById(cid), plan: Number(latestMS.planMap[cid]) || 0, fact: latestMS.byCatExp[cid] || 0 }))
+          .filter(x => x.plan > 0)
+          .sort((a, b) => b.fact - a.fact)
+          .slice(0, 6);
+
+        // 5. Top-5 Transactions
+        const topList = txs
+          .filter(t => t.type === analyticsTopType)
+          .sort((a, b) => toUAH(b.amount, b.currency) - toUAH(a.amount, a.currency))
+          .slice(0, 5);
+
+        // 6. Financial Insights
+        const g = getGlobalBalancesUAH();
+        const avgMonthlyExp = totalExp / Math.max(1, months.length);
+        const runwayMonths = avgMonthlyExp > 0 ? g.totalNet / avgMonthlyExp : 0;
+        const insights = [];
+        if (totalInc > 0) {
+          if (savingsRate >= 20) insights.push({ ico: '🌟', text: `Чудова норма заощаджень: <b>${savingsRate.toFixed(1)}%</b>. Ви відкладаєте понад 20% доходів.` });
+          else if (savingsRate >= 0) insights.push({ ico: '⚖️', text: `Норма заощаджень становить <b>${savingsRate.toFixed(1)}%</b>. Спробуйте вийти на ціль 15–20%.` });
+          else insights.push({ ico: '⚠️', text: `Витрати перевищують доходи на <b>${fmt(Math.abs(netFlow))}</b>. Перегляньте ліміти у «Бюджеті».` });
+        }
+        if (avgMonthlyExp > 0) {
+          insights.push({ ico: '🛡️', text: `Запас міцності (подушка): <b>${Math.max(0, runwayMonths).toFixed(1)} міс.</b> життя при середніх витратах ${fmt(avgMonthlyExp)}/міс.` });
+        }
+        if (donutEntries.length && analyticsDonutType === 'expense') {
+          const topC = donutEntries[0];
+          const sharePct = totalExp > 0 ? (topC.sum / totalExp * 100).toFixed(1) : 0;
+          insights.push({ ico: topC.cat.icon, text: `Найбільша стаття витрат — <b>${esc(topC.cat.name)}</b> (${fmt(topC.sum)}, або ${sharePct}% усіх витрат).` });
+        }
+
+        const html = `
+          <div class="seg-control">
+            ${[['1m','Місяць'],['3m','Квартал'],['6m','Півроку'],['1y','Рік'],['all','Весь час']].map(([k, lbl]) => `
+              <button class="seg-btn ${analyticsPeriod === k ? 'active' : ''}" data-an-period="${k}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Доходи</span>
+              <div class="kpi-val text-green">${fmt(totalInc)}</div>
+              ${incDelta !== null ? `<span class="kpi-badge ${incDelta >= 0 ? 'badge-green' : 'badge-red'}">${incDelta >= 0 ? '▲' : '▼'} ${Math.abs(incDelta).toFixed(1)}%</span>` : ''}
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Витрати</span>
+              <div class="kpi-val text-red">${fmt(totalExp)}</div>
+              ${expDelta !== null ? `<span class="kpi-badge ${expDelta <= 0 ? 'badge-green' : 'badge-red'}">${expDelta >= 0 ? '▲' : '▼'} ${Math.abs(expDelta).toFixed(1)}%</span>` : ''}
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Чистий потік</span>
+              <div class="kpi-val ${netFlow >= 0 ? 'text-green' : 'text-red'}">${fmt(netFlow, 'UAH', true)}</div>
+              <span class="kpi-badge ${netFlow >= 0 ? 'badge-green' : 'badge-red'}">${netFlow >= 0 ? 'Профіцит' : 'Дефіцит'}</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Заощадження / День</span>
+              <div class="kpi-val text-blue">${savingsRate.toFixed(1)}%</div>
+              <span class="kpi-badge badge-blue">≈ ${fmt(avgDaily)} / день</span>
+            </div>
+          </div>
+
+          <!-- Monthly Bar + Net Line -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom:8px;">
+              <div class="card-title">📈 Доходи vs Витрати по місяцях</div>
+              <span style="font-size:11px; color:var(--text-secondary);">Натисніть стовпчик</span>
+            </div>
+            <div class="chart-readout">
+              <b>${formatShortMonth(selectedChartMonth)}</b>
+              <span class="text-green">+${fmt(selMData.inc)}</span>
+              <span class="text-red">−${fmt(selMData.exp)}</span>
+              <span class="text-blue">Чистий: ${fmt(selMData.inc - selMData.exp, 'UAH', true)}</span>
+            </div>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 ${svgW} ${svgH}">
+                ${gridLines}
+                ${barsSVG}
+                ${netLineSVG}
+              </svg>
+            </div>
+            <div style="display:flex; justify-content:center; gap:14px; font-size:11px; color:var(--text-secondary); margin-top:4px;">
+              <span><b style="color:#10b981;">■</b> Доходи</span>
+              <span><b style="color:#f43f5e;">■</b> Витрати</span>
+              <span><b style="color:#3b82f6;">●</b> Чистий потік</span>
+            </div>
+          </div>
+
+          <!-- Interactive Donut Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🍩 Структура за категоріями</div>
+            </div>
+            <div class="seg-control">
+              <button class="seg-btn ${analyticsDonutType === 'expense' ? 'active' : ''}" data-donut-type="expense">Витрати</button>
+              <button class="seg-btn ${analyticsDonutType === 'income' ? 'active' : ''}" data-donut-type="income">Доходи</button>
+            </div>
+            ${donutEntries.length ? `
+              <div class="donut-wrap">
+                <svg viewBox="0 0 180 180" style="width:185px; height:185px;">
+                  <circle cx="90" cy="90" r="${radius}" fill="none" stroke="var(--bg-subtle)" stroke-width="22"/>
+                  ${donutSlices}
+                  <text x="90" y="84" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">${analyticsDonutType === 'expense' ? 'Усього витрат' : 'Усього доходів'}</text>
+                  <text x="90" y="102" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">${fmtCompact(donutTotal)} ₴</text>
+                </svg>
+              </div>
+              <div>
+                ${donutEntries.map(item => {
+                  const share = donutTotal > 0 ? (item.sum / donutTotal) * 100 : 0;
+                  const avgCheck = item.count > 0 ? item.sum / item.count : 0;
+                  const diff = item.prev > 0 ? ((item.sum - item.prev) / item.prev) * 100 : null;
+                  return `
+                    <div class="list-item" data-drill-cat="${esc(item.cat.id)}">
+                      <div class="cat-ico" style="background:${item.cat.color}22;">${item.cat.icon}</div>
+                      <div class="item-main">
+                        <div class="item-title">${esc(item.cat.name)} <span style="color:var(--text-muted); font-weight:500;">(${share.toFixed(1)}%)</span></div>
+                        <div class="item-sub">${item.count} оп. • сер. чек ${fmt(avgCheck)}</div>
+                      </div>
+                      <div class="item-right">
+                        <div class="item-amount">${fmt(item.sum)}</div>
+                        ${diff !== null ? `<div class="item-date ${diff > 0 ? (analyticsDonutType === 'expense' ? 'text-red' : 'text-green') : (analyticsDonutType === 'expense' ? 'text-green' : 'text-red')}">${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff).toFixed(0)}%</div>` : '<div class="item-date">Деталі →</div>'}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : '<div class="empty-state">Немає даних за обраний період</div>'}
+          </div>
+
+          <!-- Daily Spending Histogram -->
+          <div class="card">
+            <div class="card-header" style="margin-bottom:6px;">
+              <div class="card-title">📅 Витрати по днях (${formatShortMonth(histMonth)})</div>
+              <span style="font-size:11.5px; color:var(--text-secondary);">Сер.: <b>${fmt(avgDayMonth)}</b></span>
+            </div>
+            <div class="svg-wrap">
+              <svg viewBox="0 0 ${dw} ${dh}">
+                ${dailyBarsSVG}
+                <line x1="${dPadL}" y1="${avgLineY.toFixed(1)}" x2="${dw - dPadR}" y2="${avgLineY.toFixed(1)}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="4,3"/>
+              </svg>
+            </div>
+            ${peakDayVal > 0 ? `<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">Піковий день: <b>${peakDayIdx} ${MONTH_NAMES[hm-1]}</b> — ${fmt(peakDayVal)}</div>` : ''}
+          </div>
+
+          <!-- Plan vs Fact -->
+          ${pvfItems.length ? `
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">🎯 План vs Факт (${formatShortMonth(histMonth)})</div>
+              </div>
+              ${pvfItems.map(item => {
+                const pct = Math.min(100, (item.fact / item.plan) * 100);
+                const over = item.fact > item.plan;
+                return `
+                  <div class="budget-row">
+                    <div class="budget-top" style="margin-bottom:5px;">
+                      <span style="font-weight:600; font-size:13.5px;">${item.cat.icon} ${esc(item.cat.name)}</span>
+                      <span style="font-size:12.5px;" class="${over ? 'text-red' : 'text-green'}"><b>${fmt(item.fact)}</b> / ${fmt(item.plan)}</span>
+                    </div>
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${pct}%; background:${over ? 'var(--red)' : 'var(--accent)'};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          <!-- Top 5 Transactions -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🏅 Топ-5 операцій</div>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-sm ${analyticsTopType === 'expense' ? 'btn-primary' : 'btn-subtle'}" data-top-type="expense">Витрати</button>
+                <button class="btn btn-sm ${analyticsTopType === 'income' ? 'btn-primary' : 'btn-subtle'}" data-top-type="income">Доходи</button>
+              </div>
+            </div>
+            ${topList.length ? topList.map(renderTxRowHTML).join('') : '<div class="empty-state">Операцій не знайдено</div>'}
+          </div>
+
+          <!-- Insights -->
+          ${insights.length ? `
+            <div class="card">
+              <div class="card-header"><div class="card-title">🧠 Фінансові інсайти</div></div>
+              ${insights.map(ins => `<div class="insight-box"><span>${ins.ico}</span><div>${ins.text}</div></div>`).join('')}
+            </div>
+          ` : ''}
+        `;
+
+        const root = document.getElementById('view-analytics');
+        root.innerHTML = html;
+        bindCommonClicks(root);
+
+        root.querySelectorAll('[data-an-period]').forEach(b => {
+          b.onclick = () => { analyticsPeriod = b.dataset.anPeriod; selectedChartMonth = null; renderAnalytics(); };
+        });
+        root.querySelectorAll('[data-donut-type]').forEach(b => {
+          b.onclick = () => { analyticsDonutType = b.dataset.donutType; renderAnalytics(); };
+        });
+        root.querySelectorAll('[data-top-type]').forEach(b => {
+          b.onclick = () => { analyticsTopType = b.dataset.topType; renderAnalytics(); };
+        });
+        root.querySelectorAll('[data-chart-month]').forEach(el => {
+          el.onclick = () => { selectedChartMonth = el.dataset.chartMonth; renderAnalytics(); };
+        });
+        root.querySelectorAll('[data-drill-cat]').forEach(el => {
+          el.onclick = () => openCategoryDrilldown(el.dataset.drillCat, months, analyticsDonutType);
+        });
+      }
+
+      function openCategoryDrilldown(catId, months, type) {
+        const cat = getCategoryById(catId);
+        const set = new Set(months);
+        const list = state.transactions
+          .filter(t => t.type === type && t.categoryId === catId && t.date && set.has(t.date.slice(0, 7)))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const total = list.reduce((s, t) => s + toUAH(t.amount, t.currency), 0);
+        openModal(`${cat.icon} ${cat.name} (${list.length})`, `
+          <div class="metric-mini" style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span class="metric-mini-lbl" style="margin:0;">Усього за період</span>
+            <span class="metric-mini-val">${fmt(total)}</span>
+          </div>
+          ${list.length ? list.map(renderTxRowHTML).join('') : '<div class="empty-state">Операцій немає</div>'}
+        `);
+        bindCommonClicks(document.getElementById('modalBody'));
+      }
+
+      // VIEW 4: ACCOUNTS
+      function renderAccounts() {
+        const g = getGlobalBalancesUAH();
+        const html = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">💼 Зведення по рахунках</div>
+              <button class="btn btn-primary btn-sm" id="accAddNewBtn">+ Новий рахунок</button>
+            </div>
+            <div class="metrics-grid-3">
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Власні кошти</span>
+                <span class="metric-mini-val text-green">${fmt(g.totalNet)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Кредитний борг</span>
+                <span class="metric-mini-val ${g.totalCreditUsed > 0 ? 'text-red' : ''}">${fmt(g.totalCreditUsed)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Доступно з ліміту</span>
+                <span class="metric-mini-val text-blue">${fmt(g.totalCreditAvail)}</span>
+              </div>
+            </div>
+          </div>
+
+          ${state.accounts.length ? state.accounts.map(a => renderBankCardHTML(a, true)).join('') : '<div class="card"><div class="empty-state">У вас ще немає рахунків</div></div>'}
+        `;
+        const root = document.getElementById('view-accounts');
+        root.innerHTML = html;
+        bindCommonClicks(root);
+        document.getElementById('accAddNewBtn').onclick = () => openAccountModal();
+      }
+
+      // VIEW 5: DEBTS
+      function renderDebts() {
+        let lentTotal = 0, borrowedTotal = 0;
+        state.debts.forEach(d => {
+          const rem = Math.max(0, d.amount - d.paid);
+          if (rem > 0) {
+            if (d.type === 'lent') lentTotal += toUAH(rem, d.currency);
+            else borrowedTotal += toUAH(rem, d.currency);
+          }
+        });
+
+        const filtered = state.debts.filter(d => {
+          const isSettled = d.paid >= d.amount;
+          if (debtFilterTab === 'settled') return isSettled;
+          return !isSettled && d.type === debtFilterTab;
+        });
+
+        const html = `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🤝 Контроль боргів</div>
+              <button class="btn btn-primary btn-sm" id="addDebtBtn">+ Запис</button>
+            </div>
+            <div class="metrics-grid-3">
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Мені винні</span>
+                <span class="metric-mini-val text-green">${fmt(lentTotal)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Я винен</span>
+                <span class="metric-mini-val text-red">${fmt(borrowedTotal)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Сальдо</span>
+                <span class="metric-mini-val ${lentTotal - borrowedTotal >= 0 ? 'text-blue' : 'text-red'}">${fmt(lentTotal - borrowedTotal, 'UAH', true)}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="seg-control">
+            <button class="seg-btn ${debtFilterTab === 'lent' ? 'active' : ''}" data-debt-tab="lent">Мені винні</button>
+            <button class="seg-btn ${debtFilterTab === 'borrowed' ? 'active' : ''}" data-debt-tab="borrowed">Я винен</button>
+            <button class="seg-btn ${debtFilterTab === 'settled' ? 'active' : ''}" data-debt-tab="settled">Погашені</button>
+          </div>
+
+          ${filtered.length ? filtered.map(d => {
+            const rem = Math.max(0, d.amount - d.paid);
+            const pct = d.amount > 0 ? Math.min(100, (d.paid / d.amount) * 100) : 100;
+            const isSettled = rem <= 0;
+            return `
+              <div class="debt-card">
+                <div class="debt-header">
+                  <div>
+                    <div class="item-title" style="font-size:15.5px;">${d.type === 'lent' ? '↗️' : '↙️'} ${esc(d.person)}</div>
+                    <div class="item-sub">${esc(d.note || (d.type === 'lent' ? 'Дав у борг' : 'Взяв у борг'))}</div>
+                    ${d.dueDate ? `<div class="item-date" style="margin-top:3px;">Термін: ${formatDateUA(d.dueDate)}</div>` : ''}
+                  </div>
+                  <div style="text-align:right;">
+                    <div class="item-amount ${d.type === 'lent' ? 'text-green' : 'text-red'}" style="font-size:16px;">
+                      ${isSettled ? 'Погашено ✅' : fmt(rem, d.currency)}
+                    </div>
+                    <div class="item-date">з ${fmt(d.amount, d.currency)}</div>
+                  </div>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width:${pct}%; background:${isSettled ? 'var(--accent)' : 'var(--blue)'};"></div>
+                </div>
+                ${d.history && d.history.length ? `
+                  <div style="margin-top:8px; font-size:11.5px; color:var(--text-secondary);">
+                    Останній платіж: ${formatDateUA(d.history[d.history.length - 1].date)} (${fmt(d.history[d.history.length - 1].amount, d.currency)})
+                  </div>
+                ` : ''}
+                <div class="debt-actions">
+                  ${!isSettled ? `<button class="btn btn-blue btn-sm" style="flex:1;" data-pay-debt="${esc(d.id)}">💸 Внести платіж</button>` : ''}
+                  <button class="btn btn-danger btn-sm" data-del-debt="${esc(d.id)}">Видалити</button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="card"><div class="empty-state"><span class="big">👌</span>У цьому розділі записів немає</div></div>'}
+        `;
+
+        const root = document.getElementById('view-debts');
+        root.innerHTML = html;
+
+        document.getElementById('addDebtBtn').onclick = () => openDebtModal();
+        root.querySelectorAll('[data-debt-tab]').forEach(b => {
+          b.onclick = () => { debtFilterTab = b.dataset.debtTab; renderDebts(); };
+        });
+        root.querySelectorAll('[data-pay-debt]').forEach(b => {
+          b.onclick = () => openDebtPaymentModal(b.dataset.payDebt);
+        });
+        root.querySelectorAll('[data-del-debt]').forEach(b => {
+          b.onclick = () => {
+            if (!confirm('Видалити цей борг?')) return;
+            state.debts = state.debts.filter(x => x.id !== b.dataset.delDebt);
+            saveState();
+            renderDebts();
+            showToast('Запис видалено');
+          };
+        });
+      }
+
+      // Common click bindings
+      function bindCommonClicks(container) {
+        container.querySelectorAll('[data-edit-acc]').forEach(el => {
+          el.onclick = () => openAccountModal(el.dataset.editAcc);
+        });
+        container.querySelectorAll('[data-edit-tx]').forEach(el => {
+          el.onclick = () => openTransactionModal(el.dataset.editTx);
+        });
+      }
+
+      // Modal Helpers
+      function openModal(title, bodyHTML) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHTML;
+        document.getElementById('modalBackdrop').classList.add('open');
+      }
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.remove('open');
+      }
+
+      // MODAL: Account Add / Edit (with Credit Card Live Preview!)
+      function openAccountModal(accId = null) {
+        const acc = accId ? getAccountById(accId) : null;
+        let selColor = acc ? acc.color : 'grad-blue';
+
+        openModal(acc ? 'Редагувати рахунок' : 'Новий рахунок', `
+          <div class="form-group">
+            <label class="form-label">Назва рахунку</label>
+            <input type="text" class="form-input" id="accName" value="${esc(acc ? acc.name : '')}" placeholder="Напр. Monobank Чорна">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Тип рахунку</label>
+              <select class="form-select" id="accType">
+                ${Object.keys(ACCOUNT_TYPES).map(k => `<option value="${k}" ${acc && acc.type === k ? 'selected' : ''}>${ACCOUNT_TYPES[k].icon} ${ACCOUNT_TYPES[k].label}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Валюта</label>
+              <select class="form-select" id="accCurrency">
+                ${Object.keys(CURRENCIES).map(c => `<option value="${c}" ${acc && acc.currency === c ? 'selected' : ''}>${c} (${CURRENCIES[c].symbol})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" id="accBalLabel">Поточний баланс</label>
+              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="accBalance" value="${acc ? acc.balance : 0}">
+            </div>
+            <div class="form-group" id="creditLimitWrap" style="display:none;">
+              <label class="form-label">Кредитний ліміт</label>
+              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="accCreditLimit" value="${acc ? (acc.creditLimit || 0) : 0}" placeholder="50000">
+            </div>
+          </div>
+
+          <div class="live-preview-box" id="creditLivePreview" style="display:none;">
+            <div class="live-preview-title">🏦 Превʼю кредитної картки</div>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+              Вкажіть відʼємний баланс (напр. <b>-5000</b>), якщо вже витратили частину ліміту, або додатний — якщо на картці є власні кошти.
+            </div>
+            <div class="metrics-grid-3">
+              <div class="metric-mini" style="background:var(--bg-card);">
+                <span class="metric-mini-lbl">Доступно</span>
+                <span class="metric-mini-val text-green" id="lpAvail">0 ₴</span>
+              </div>
+              <div class="metric-mini" style="background:var(--bg-card);">
+                <span class="metric-mini-lbl">Використано</span>
+                <span class="metric-mini-val text-amber" id="lpUsed">0 ₴</span>
+              </div>
+              <div class="metric-mini" style="background:var(--bg-card);">
+                <span class="metric-mini-lbl">Власні</span>
+                <span class="metric-mini-val text-blue" id="lpOwn">0 ₴</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Колір картки</label>
+            <div class="color-row" id="accColorRow">
+              ${GRADIENTS.map(g => `<button type="button" class="color-dot ${g.id === selColor ? 'selected' : ''}" data-col="${g.id}" style="background:${g.color};"></button>`).join('')}
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-row">
+              <input type="checkbox" id="accInclude" ${!acc || acc.includeInTotal !== false ? 'checked' : ''}>
+              <span>Враховувати в загальному балансі</span>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            ${acc ? '<button class="btn btn-danger" id="delAccBtn">Видалити</button>' : ''}
+            <button class="btn btn-primary" style="flex:1;" id="saveAccBtn">${acc ? 'Зберегти зміни' : 'Створити рахунок'}</button>
+          </div>
+        `);
+
+        const typeSel = document.getElementById('accType');
+        const curSel = document.getElementById('accCurrency');
+        const balInp = document.getElementById('accBalance');
+        const limInp = document.getElementById('accCreditLimit');
+        const limWrap = document.getElementById('creditLimitWrap');
+        const lpBox = document.getElementById('creditLivePreview');
+
+        function updateCreditPreview() {
+          const isCred = typeSel.value === 'credit';
+          limWrap.style.display = isCred ? 'block' : 'none';
+          lpBox.style.display = isCred ? 'block' : 'none';
+          document.getElementById('accBalLabel').textContent = isCred ? 'Баланс (власні / мінус борг)' : 'Поточний баланс';
+          if (isCred) {
+            const cs = getCreditStats({ balance: Number(balInp.value) || 0, creditLimit: Math.max(0, Number(limInp.value) || 0) });
+            const cur = curSel.value;
+            document.getElementById('lpAvail').textContent = fmt(cs.available, cur);
+            document.getElementById('lpUsed').textContent = fmt(cs.used, cur);
+            document.getElementById('lpOwn').textContent = fmt(cs.ownFunds, cur);
+          }
+        }
+        typeSel.onchange = updateCreditPreview;
+        curSel.onchange = updateCreditPreview;
+        balInp.oninput = updateCreditPreview;
+        limInp.oninput = updateCreditPreview;
+        updateCreditPreview();
+
+        document.querySelectorAll('#accColorRow .color-dot').forEach(dot => {
+          dot.onclick = () => {
+            selColor = dot.dataset.col;
+            document.querySelectorAll('#accColorRow .color-dot').forEach(d => d.classList.toggle('selected', d === dot));
+          };
+        });
+
+        document.getElementById('saveAccBtn').onclick = () => {
+          const name = document.getElementById('accName').value.trim();
+          if (!name) { showToast('Введіть назву рахунку'); return; }
+          const payload = {
+            id: acc ? acc.id : uid('acc'),
+            name,
+            type: typeSel.value,
+            currency: curSel.value,
+            balance: Number(balInp.value) || 0,
+            creditLimit: typeSel.value === 'credit' ? Math.max(0, Number(limInp.value) || 0) : 0,
+            color: selColor,
+            includeInTotal: document.getElementById('accInclude').checked
+          };
+          if (acc) {
+            const idx = state.accounts.findIndex(a => a.id === acc.id);
+            state.accounts[idx] = payload;
+          } else {
+            state.accounts.push(payload);
+          }
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(acc ? 'Рахунок оновлено' : 'Рахунок створено');
+        };
+
+        const delBtn = document.getElementById('delAccBtn');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            if (!confirm('Видалити цей рахунок? Історія операцій збережеться.')) return;
+            state.accounts = state.accounts.filter(a => a.id !== acc.id);
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('Рахунок видалено');
+          };
+        }
+      }
+
+      // MODAL: Transaction Add / Edit
+      function applyTxBalanceEffect(tx, sign) {
+        // sign = +1 applies transaction, sign = -1 reverses it
+        const acc = getAccountById(tx.accountId);
+        if (tx.type === 'expense') {
+          if (acc) acc.balance -= sign * Number(tx.amount);
+        } else if (tx.type === 'income') {
+          if (acc) acc.balance += sign * Number(tx.amount);
+        } else if (tx.type === 'transfer') {
+          const toAcc = getAccountById(tx.toAccountId);
+          if (acc) acc.balance -= sign * Number(tx.amount);
+          if (toAcc) toAcc.balance += sign * Number(tx.toAmount != null ? tx.toAmount : tx.amount);
+        }
+      }
+
+      function openTransactionModal(txId = null) {
+        if (!state.accounts.length) {
+          showToast('Спочатку додайте хоча б один рахунок');
+          openAccountModal();
+          return;
+        }
+        const existing = txId ? state.transactions.find(t => t.id === txId) : null;
+        let txType = existing ? existing.type : 'expense';
+        let selectedCatId = existing ? existing.categoryId : null;
+
+        function buildAccountOptions(selId) {
+          return state.accounts.map(a => {
+            const extra = a.type === 'credit'
+              ? ` (Доступно: ${fmt(getCreditStats(a).available, a.currency)})`
+              : ` (${fmt(a.balance, a.currency)})`;
+            return `<option value="${esc(a.id)}" ${a.id === selId ? 'selected' : ''}>${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)}${extra}</option>`;
+          }).join('');
+        }
+
+        function renderTxForm() {
+          const cats = state.categories.filter(c => c.type === txType);
+          if (txType !== 'transfer' && (!selectedCatId || !cats.some(c => c.id === selectedCatId))) {
+            selectedCatId = cats[0] ? cats[0].id : null;
+          }
+
+          const defAcc = existing ? existing.accountId : state.accounts[0].id;
+          const defToAcc = existing && existing.toAccountId ? existing.toAccountId : (state.accounts[1] ? state.accounts[1].id : state.accounts[0].id);
+
+          openModal(existing ? 'Редагувати операцію' : 'Нова операція', `
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${txType === 'expense' ? 'active' : ''}" data-txtype="expense">Витрата</button>
+              <button type="button" class="seg-btn ${txType === 'income' ? 'active' : ''}" data-txtype="income">Дохід</button>
+              <button type="button" class="seg-btn ${txType === 'transfer' ? 'active' : ''}" data-txtype="transfer">Переказ</button>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Сума</label>
+              <input type="number" step="0.01" inputmode="decimal" class="form-input amount-input" id="txAmount" value="${existing ? existing.amount : ''}" placeholder="0">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">${txType === 'transfer' ? 'З рахунку' : 'Рахунок'}</label>
+              <select class="form-select" id="txAccount">${buildAccountOptions(defAcc)}</select>
+            </div>
+
+            ${txType === 'transfer' ? `
+              <div class="form-group">
+                <label class="form-label">На рахунок</label>
+                <select class="form-select" id="txToAccount">${buildAccountOptions(defToAcc)}</select>
+              </div>
+              <div class="form-group" id="toAmountWrap" style="display:none;">
+                <label class="form-label">Сума зарахування (інша валюта)</label>
+                <input type="number" step="0.01" inputmode="decimal" class="form-input" id="txToAmount" value="${existing && existing.toAmount ? existing.toAmount : ''}" placeholder="Авторозрахунок">
+              </div>
+            ` : `
+              <div class="form-group">
+                <label class="form-label">Категорія</label>
+                <div class="cat-grid" id="txCatGrid">
+                  ${cats.map(c => `
+                    <button type="button" class="cat-chip ${c.id === selectedCatId ? 'selected' : ''}" data-catid="${esc(c.id)}">
+                      <span class="e">${c.icon}</span>
+                      <span>${esc(c.name)}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Дата</label>
+                <input type="date" class="form-input" id="txDate" value="${existing ? existing.date : todayISO()}">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Коментар</label>
+                <input type="text" class="form-input" id="txNote" value="${esc(existing ? existing.note : '')}" placeholder="Необовʼязково">
+              </div>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:10px;">
+              ${existing ? '<button type="button" class="btn btn-danger" id="delTxBtn">Видалити</button>' : ''}
+              <button type="button" class="btn btn-primary" style="flex:1;" id="saveTxBtn">${existing ? 'Зберегти' : 'Додати операцію'}</button>
+            </div>
+          `);
+
+          document.querySelectorAll('[data-txtype]').forEach(b => {
+            b.onclick = () => { txType = b.dataset.txtype; renderTxForm(); };
+          });
+          document.querySelectorAll('#txCatGrid .cat-chip').forEach(ch => {
+            ch.onclick = () => {
+              selectedCatId = ch.dataset.catid;
+              document.querySelectorAll('#txCatGrid .cat-chip').forEach(x => x.classList.toggle('selected', x === ch));
+            };
+          });
+
+          if (txType === 'transfer') {
+            const fromSel = document.getElementById('txAccount');
+            const toSel = document.getElementById('txToAccount');
+            const amtInp = document.getElementById('txAmount');
+            const toAmtWrap = document.getElementById('toAmountWrap');
+            const toAmtInp = document.getElementById('txToAmount');
+            function checkCrossCurrency() {
+              const a1 = getAccountById(fromSel.value);
+              const a2 = getAccountById(toSel.value);
+              if (a1 && a2 && a1.currency !== a2.currency) {
+                toAmtWrap.style.display = 'block';
+                const val = Number(amtInp.value) || 0;
+                if (val > 0 && !toAmtInp.dataset.manual) {
+                  const uah = toUAH(val, a1.currency);
+                  const targetRate = a2.currency === 'UAH' ? 1 : (state.rates[a2.currency] || 41.5);
+                  toAmtInp.value = (uah / targetRate).toFixed(2);
+                }
+              } else {
+                toAmtWrap.style.display = 'none';
+              }
+            }
+            fromSel.onchange = checkCrossCurrency;
+            toSel.onchange = checkCrossCurrency;
+            amtInp.oninput = checkCrossCurrency;
+            toAmtInp.oninput = () => { toAmtInp.dataset.manual = '1'; };
+            checkCrossCurrency();
+          }
+
+          document.getElementById('saveTxBtn').onclick = () => {
+            const amount = Number(document.getElementById('txAmount').value);
+            if (!amount || amount <= 0) { showToast('Введіть коректну суму'); return; }
+            const accountId = document.getElementById('txAccount').value;
+            const acc = getAccountById(accountId);
+            const date = document.getElementById('txDate').value || todayISO();
+            const note = document.getElementById('txNote').value.trim();
+
+            let toAccountId = null, toAmount = null;
+            if (txType === 'transfer') {
+              toAccountId = document.getElementById('txToAccount').value;
+              if (toAccountId === accountId) { showToast('Оберіть різні рахунки для переказу'); return; }
+              const toAcc = getAccountById(toAccountId);
+              if (acc && toAcc && acc.currency !== toAcc.currency) {
+                toAmount = Number(document.getElementById('txToAmount').value) || amount;
+              } else {
+                toAmount = amount;
+              }
+            }
+
+            if (existing) {
+              applyTxBalanceEffect(existing, -1);
+              Object.assign(existing, {
+                type: txType,
+                amount,
+                currency: acc ? acc.currency : 'UAH',
+                accountId,
+                toAccountId,
+                toAmount,
+                categoryId: txType === 'transfer' ? null : selectedCatId,
+                date,
+                note
+              });
+              applyTxBalanceEffect(existing, 1);
+            } else {
+              const newTx = {
+                id: uid('tx'),
+                type: txType,
+                amount,
+                currency: acc ? acc.currency : 'UAH',
+                accountId,
+                toAccountId,
+                toAmount,
+                categoryId: txType === 'transfer' ? null : selectedCatId,
+                date,
+                note
+              };
+              state.transactions.push(newTx);
+              applyTxBalanceEffect(newTx, 1);
+            }
+            selectedMonth = date.slice(0, 7);
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'Операцію оновлено' : 'Операцію додано');
+          };
+
+          const delBtn = document.getElementById('delTxBtn');
+          if (delBtn) {
+            delBtn.onclick = () => {
+              if (!confirm('Видалити операцію та перерахувати баланс?')) return;
+              applyTxBalanceEffect(existing, -1);
+              state.transactions = state.transactions.filter(t => t.id !== existing.id);
+              saveState();
+              closeModal();
+              renderAll();
+              showToast('Операцію видалено');
+            };
+          }
+        }
+
+        renderTxForm();
+      }
+
+      // MODAL: All Transactions Filterable Ledger
+      function openAllTransactionsModal() {
+        let filterType = 'all';
+        let query = '';
+        let filterAcc = 'all';
+
+        openModal('Усі операції', `
+          <div class="form-group">
+            <input type="text" class="form-input" id="txSearchInp" placeholder="🔍 Пошук за коментарем або категорією...">
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <select class="form-select" id="txFilterType">
+              <option value="all">Усі типи</option>
+              <option value="expense">Витрати</option>
+              <option value="income">Доходи</option>
+              <option value="transfer">Перекази</option>
+            </select>
+            <select class="form-select" id="txFilterAcc">
+              <option value="all">Усі рахунки</option>
+              ${state.accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div id="allTxListWrap"></div>
+        `);
+
+        function renderList() {
+          const q = query.toLowerCase();
+          const list = state.transactions
+            .filter(t => {
+              if (filterType !== 'all' && t.type !== filterType) return false;
+              if (filterAcc !== 'all' && t.accountId !== filterAcc && t.toAccountId !== filterAcc) return false;
+              if (q) {
+                const cat = getCategoryById(t.categoryId);
+                const hay = ((t.note || '') + ' ' + cat.name + ' ' + (t.date || '')).toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              return true;
+            })
+            .sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.id.localeCompare(a.id))
+            .slice(0, 120);
+
+          const wrap = document.getElementById('allTxListWrap');
+          wrap.innerHTML = list.length ? list.map(renderTxRowHTML).join('') : '<div class="empty-state">Нічого не знайдено</div>';
+          bindCommonClicks(wrap);
+        }
+
+        document.getElementById('txSearchInp').oninput = e => { query = e.target.value; renderList(); };
+        document.getElementById('txFilterType').onchange = e => { filterType = e.target.value; renderList(); };
+        document.getElementById('txFilterAcc').onchange = e => { filterAcc = e.target.value; renderList(); };
+        renderList();
+      }
+
+      // MODAL: Add Debt
+      function openDebtModal() {
+        openModal('Новий запис боргу', `
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" id="dTypeLent">Мені винні (дав)</button>
+            <button type="button" class="seg-btn" id="dTypeBorrowed">Я винен (взяв)</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Імʼя людини / установи</label>
+            <input type="text" class="form-input" id="debtPerson" placeholder="Напр. Іван Петренко">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Сума</label>
+              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtAmount" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Валюта</label>
+              <select class="form-select" id="debtCurrency">
+                ${Object.keys(CURRENCIES).map(c => `<option value="${c}">${c} (${CURRENCIES[c].symbol})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Дата</label>
+              <input type="date" class="form-input" id="debtDate" value="${todayISO()}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Повернути до</label>
+              <input type="date" class="form-input" id="debtDue">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Коментар</label>
+            <input type="text" class="form-input" id="debtNote" placeholder="За що борг">
+          </div>
+          ${state.accounts.length ? `
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="debtSyncAcc">
+                <span>Синхронізувати з балансом рахунку</span>
+              </label>
+            </div>
+            <div class="form-group" id="debtAccWrap" style="display:none;">
+              <label class="form-label">Оберіть рахунок</label>
+              <select class="form-select" id="debtAccId">
+                ${state.accounts.map(a => `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <button class="btn btn-primary btn-block" id="saveDebtBtn">Зберегти запис</button>
+        `);
+
+        let dType = 'lent';
+        document.getElementById('dTypeLent').onclick = () => {
+          dType = 'lent';
+          document.getElementById('dTypeLent').classList.add('active');
+          document.getElementById('dTypeBorrowed').classList.remove('active');
+        };
+        document.getElementById('dTypeBorrowed').onclick = () => {
+          dType = 'borrowed';
+          document.getElementById('dTypeBorrowed').classList.add('active');
+          document.getElementById('dTypeLent').classList.remove('active');
+        };
+        const syncChk = document.getElementById('debtSyncAcc');
+        if (syncChk) {
+          syncChk.onchange = () => {
+            document.getElementById('debtAccWrap').style.display = syncChk.checked ? 'block' : 'none';
+          };
+        }
+
+        document.getElementById('saveDebtBtn').onclick = () => {
+          const person = document.getElementById('debtPerson').value.trim();
+          const amount = Number(document.getElementById('debtAmount').value);
+          if (!person || !amount || amount <= 0) { showToast('Вкажіть імʼя та суму'); return; }
+          const currency = document.getElementById('debtCurrency').value;
+          const debt = {
+            id: uid('debt'),
+            type: dType,
+            person,
+            amount,
+            paid: 0,
+            currency,
+            date: document.getElementById('debtDate').value || todayISO(),
+            dueDate: document.getElementById('debtDue').value || '',
+            note: document.getElementById('debtNote').value.trim(),
+            history: []
+          };
+          state.debts.unshift(debt);
+
+          if (syncChk && syncChk.checked) {
+            const acc = getAccountById(document.getElementById('debtAccId').value);
+            if (acc) {
+              const delta = dType === 'lent' ? -amount : amount;
+              acc.balance += acc.currency === currency ? delta : (toUAH(delta, currency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
+            }
+          }
+          debtFilterTab = dType;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Запис боргу додано');
+        };
+      }
+
+      // MODAL: Debt Payment
+      function openDebtPaymentModal(debtId) {
+        const d = state.debts.find(x => x.id === debtId);
+        if (!d) return;
+        const rem = Math.max(0, d.amount - d.paid);
+
+        openModal(`Платіж: ${d.person}`, `
+          <div class="metric-mini" style="margin-bottom:12px;">
+            <span class="metric-mini-lbl">Залишок до погашення</span>
+            <span class="metric-mini-val">${fmt(rem, d.currency)}</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Сума платежу (${d.currency})</label>
+            <input type="number" step="0.01" inputmode="decimal" class="form-input amount-input" id="payDebtAmt" value="${rem}">
+          </div>
+          ${state.accounts.length ? `
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="paySyncAcc" checked>
+                <span>Оновити баланс рахунку</span>
+              </label>
+            </div>
+            <div class="form-group" id="payAccWrap">
+              <label class="form-label">Рахунок</label>
+              <select class="form-select" id="payAccId">
+                ${state.accounts.map(a => `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <button class="btn btn-primary btn-block" id="confirmPayDebtBtn">Підтвердити платіж</button>
+        `);
+
+        const chk = document.getElementById('paySyncAcc');
+        if (chk) chk.onchange = () => { document.getElementById('payAccWrap').style.display = chk.checked ? 'block' : 'none'; };
+
+        document.getElementById('confirmPayDebtBtn').onclick = () => {
+          const val = Number(document.getElementById('payDebtAmt').value);
+          if (!val || val <= 0) { showToast('Введіть коректну суму'); return; }
+          d.paid = Math.min(d.amount, d.paid + val);
+          d.history.push({ date: todayISO(), amount: val, note: 'Платіж' });
+
+          if (chk && chk.checked) {
+            const acc = getAccountById(document.getElementById('payAccId').value);
+            if (acc) {
+              // If lent -> money comes BACK (+), if borrowed -> I pay BACK (-)
+              const delta = d.type === 'lent' ? val : -val;
+              acc.balance += acc.currency === d.currency ? delta : (toUAH(delta, d.currency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
+            }
+          }
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(d.paid >= d.amount ? 'Борг повністю погашено!' : 'Частковий платіж внесено');
+        };
+      }
+
+      // MODAL: Add Custom Category
+      function openCategoryModal(defaultType = 'expense') {
+        const emojis = ['🛍️','🍔','🚕','✈️','🏋️','🎮','💐','🛠️','⚡','🎓','👶','💼','📈','🪙'];
+        let chosenIcon = emojis[0];
+        openModal('Нова категорія', `
+          <div class="form-group">
+            <label class="form-label">Назва</label>
+            <input type="text" class="form-input" id="newCatName" placeholder="Напр. Спортзал">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тип</label>
+            <select class="form-select" id="newCatType">
+              <option value="expense" ${defaultType === 'expense' ? 'selected' : ''}>Витрата</option>
+              <option value="income" ${defaultType === 'income' ? 'selected' : ''}>Дохід</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Іконка</label>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;" id="emojiPicker">
+              ${emojis.map(e => `<button type="button" class="icon-btn" data-em="${e}" style="${e === chosenIcon ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}">${e}</button>`).join('')}
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="saveNewCatBtn">Додати категорію</button>
+        `);
+        document.querySelectorAll('#emojiPicker button').forEach(b => {
+          b.onclick = () => {
+            chosenIcon = b.dataset.em;
+            document.querySelectorAll('#emojiPicker button').forEach(x => {
+              x.style.borderColor = x === b ? 'var(--accent)' : 'var(--border)';
+              x.style.background = x === b ? 'var(--accent-soft)' : 'var(--bg-card)';
+            });
+          };
+        });
+        document.getElementById('saveNewCatBtn').onclick = () => {
+          const name = document.getElementById('newCatName').value.trim();
+          if (!name) { showToast('Введіть назву категорії'); return; }
+          const palette = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#f43f5e','#06b6d4','#ec4899'];
+          state.categories.push({
+            id: uid('cat'),
+            name,
+            icon: chosenIcon,
+            color: palette[state.categories.length % palette.length],
+            type: document.getElementById('newCatType').value
+          });
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Категорію додано');
+        };
+      }
+
+      // MODAL: Settings, Currency Rates, Export/Import JSON & CSV, Reset Demo
+      function openSettingsModal() {
+        openModal('Налаштування та дані', `
+          <div class="form-group">
+            <label class="form-label">Курси валют до гривні (₴)</label>
+            <div class="form-row">
+              <div>
+                <span class="item-sub">1 USD =</span>
+                <input type="number" step="0.1" class="form-input" id="rateUSD" value="${state.rates.USD}">
+              </div>
+              <div>
+                <span class="item-sub">1 EUR =</span>
+                <input type="number" step="0.1" class="form-input" id="rateEUR" value="${state.rates.EUR}">
+              </div>
+            </div>
+          </div>
+          <button class="btn btn-blue btn-block" id="saveRatesBtn" style="margin-bottom:14px;">Зберегти курси</button>
+
+          <div class="form-group">
+            <label class="form-label">Категорії</label>
+            <button class="btn btn-subtle btn-block" id="setAddCatBtn">+ Додати власну категорію</button>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label class="form-label">Резервне копіювання та експорт</label>
+            <div style="display:grid; gap:8px;">
+              <button class="btn btn-subtle btn-block" id="exportJsonBtn">💾 Експорт резервної копії (JSON)</button>
+              <button class="btn btn-subtle btn-block" id="importJsonBtn">📥 Імпорт з файлу (JSON)</button>
+              <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+              <button class="btn btn-subtle btn-block" id="exportCsvBtn">📊 Експорт за ${formatMonthLabel(selectedMonth)} (CSV)</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+            <label class="form-label">Скидання та демо-дані</label>
+            <div style="display:grid; gap:8px;">
+              <button class="btn btn-danger btn-block" id="resetCleanBtn">🧹 Очистити все (почати з нуля)</button>
+              <button class="btn btn-subtle btn-block" id="loadDemoBtn">✨ Завантажити демо-дані (6 місяців)</button>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('saveRatesBtn').onclick = () => {
+          state.rates.USD = Math.max(1, Number(document.getElementById('rateUSD').value) || 41.5);
+          state.rates.EUR = Math.max(1, Number(document.getElementById('rateEUR').value) || 44.5);
+          saveState();
+          renderAll();
+          showToast('Курси валют оновлено');
+        };
+
+        document.getElementById('setAddCatBtn').onclick = () => openCategoryModal('expense');
+
+        document.getElementById('exportJsonBtn').onclick = () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          downloadBlob(blob, `finflow-backup-${todayISO()}.json`);
+          showToast('Резервну копію збережено');
+        };
+
+        const fileInp = document.getElementById('importFileInput');
+        document.getElementById('importJsonBtn').onclick = () => fileInp.click();
+        fileInp.onchange = e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              if (!data || !Array.isArray(data.accounts)) throw new Error('Invalid format');
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+              migrateAndLoad();
+              closeModal();
+              renderAll();
+              showToast('Дані успішно відновлено!');
+            } catch (err) {
+              showToast('Невірний формат JSON-файлу');
+            }
+          };
+          reader.readAsText(file);
+        };
+
+        document.getElementById('exportCsvBtn').onclick = () => {
+          const txs = getMonthTransactions(selectedMonth);
+          const rows = [['Дата', 'Тип', 'Категорія', 'Рахунок', 'Сума', 'Валюта', 'Сума (UAH)', 'Коментар']];
+          txs.forEach(t => {
+            const acc = getAccountById(t.accountId);
+            const cat = t.type === 'transfer' ? { name: 'Переказ' } : getCategoryById(t.categoryId);
+            const typeLbl = t.type === 'expense' ? 'Витрата' : (t.type === 'income' ? 'Дохід' : 'Переказ');
+            rows.push([
+              t.date,
+              typeLbl,
+              cat.name,
+              acc ? acc.name : '',
+              t.type === 'expense' ? -t.amount : t.amount,
+              t.currency,
+              Math.round(toUAH(t.type === 'expense' ? -t.amount : t.amount, t.currency) * 100) / 100,
+              (t.note || '').replace(/;/g, ',')
+            ]);
+          });
+          const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+          downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `finflow-${selectedMonth}.csv`);
+          showToast('CSV експортовано');
+        };
+
+        document.getElementById('resetCleanBtn').onclick = () => {
+          if (!confirm('Очистити всі дані та почати з чистого бюджету?')) return;
+          state = buildEmptyState();
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Готово! Можна вносити власні дані');
+        };
+
+        document.getElementById('loadDemoBtn').onclick = () => {
+          if (!confirm('Замінити поточні дані на 6-місячні демо-дані?')) return;
+          const prevTheme = state.theme;
+          state = buildDemoState();
+          state.theme = prevTheme;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast('Демо-дані завантажено');
+        };
+      }
+
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
+      }
+
+      // Global Navigation Hook
+      window.__goTab = function(tab) {
+        activeTab = tab;
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      // Event Listeners
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.onclick = () => window.__goTab(btn.dataset.tab);
+      });
+      document.getElementById('fabAddTx').onclick = () => openTransactionModal();
+      document.getElementById('btnTheme').onclick = () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      };
+      document.getElementById('btnSettings').onclick = () => openSettingsModal();
+      document.getElementById('btnAllTx').onclick = () => openAllTransactionsModal();
+      document.getElementById('prevMonth').onclick = () => { selectedMonth = shiftMonth(selectedMonth, -1); renderAll(); };
+      document.getElementById('nextMonth').onclick = () => { selectedMonth = shiftMonth(selectedMonth, 1); renderAll(); };
+      document.getElementById('demoBannerBtn').onclick = () => {
+        if (!confirm('Очистити демо-дані та почати вести власний бюджет з нуля?')) return;
+        state = buildEmptyState();
+        saveState();
+        renderAll();
+        showToast('Демо-дані очищено');
+      };
+      document.getElementById('modalClose').onclick = closeModal;
+      document.getElementById('modalBackdrop').onclick = e => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      };
+
+      // Register Service Worker for offline PWA support on GitHub Pages / Netlify
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // Boot
+      migrateAndLoad();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
