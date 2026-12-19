@@ -1759,7 +1759,13 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title">Ліміти за категоріями</div>
-              <button class="link-btn" id="budgetAddCatBtn">+ Категорія</button>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="link-btn" id="budgetManageCatsBtn">⚙️ Керувати</button>
+                <button class="link-btn" id="budgetAddCatBtn">+ Додати</button>
+              </div>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted); margin-top:-6px; margin-bottom:8px;">
+              Натисніть на категорію, щоб редагувати або видалити її
             </div>
             ${expCats.map(cat => {
               const plan = Number(ms.planMap[cat.id]) || 0;
@@ -1770,7 +1776,7 @@
               return `
                 <div class="budget-row">
                   <div class="budget-top">
-                    <div class="budget-name-wrap">
+                    <div class="budget-name-wrap" data-edit-cat="${esc(cat.id)}" style="cursor:pointer;">
                       <div class="budget-ico" style="background:${cat.color}22;">${cat.icon}</div>
                       <div>
                         <div class="item-title">${esc(cat.name)}</div>
@@ -1809,8 +1815,12 @@
           showToast('План скопійовано з ' + formatMonthLabel(prevM));
         };
 
+        document.getElementById('budgetManageCatsBtn').onclick = () => openManageCategoriesModal('expense');
         document.getElementById('budgetAddCatBtn').onclick = () => openCategoryModal('expense');
 
+        root.querySelectorAll('[data-edit-cat]').forEach(el => {
+          el.onclick = () => openCategoryModal('expense', el.dataset.editCat);
+        });
         root.querySelectorAll('[data-edit-plan]').forEach(btn => {
           btn.onclick = () => openEditBudgetPlanModal(btn.dataset.editPlan);
         });
@@ -2983,29 +2993,186 @@
       }
 
       // MODAL: Add Custom Category
-      function openCategoryModal(defaultType = 'expense') {
-        const emojis = ['🛍️','🍔','🚕','✈️','🏋️','🎮','💐','🛠️','⚡','🎓','👶','💼','📈','🪙'];
-        let chosenIcon = emojis[0];
-        openModal('Нова категорія', `
+      function openManageCategoriesModal(initialType = 'expense') {
+        let catType = initialType;
+
+        function renderManageList() {
+          const list = state.categories.filter(c => c.type === catType);
+          const txCounts = {};
+          state.transactions.forEach(t => {
+            if (t.categoryId) txCounts[t.categoryId] = (txCounts[t.categoryId] || 0) + 1;
+          });
+
+          openModal('Керування категоріями', `
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${catType === 'expense' ? 'active' : ''}" data-mcat-type="expense">Витрати</button>
+              <button type="button" class="seg-btn ${catType === 'income' ? 'active' : ''}" data-mcat-type="income">Доходи</button>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="mcatAddBtn" style="margin-bottom:12px;">+ Додати нову категорію</button>
+
+            <div>
+              ${list.map(cat => {
+                const cnt = txCounts[cat.id] || 0;
+                return `
+                  <div class="list-item" style="cursor:default;">
+                    <div class="cat-ico" style="background:${cat.color}22;">${cat.icon}</div>
+                    <div class="item-main">
+                      <div class="item-title">${esc(cat.name)}</div>
+                      <div class="item-sub">${cnt > 0 ? cnt + ' оп.' : 'Немає операцій'}</div>
+                    </div>
+                    <div style="display:flex; gap:6px; flex-shrink:0;">
+                      <button type="button" class="icon-btn" style="width:34px; height:34px; font-size:15px;" data-mcat-edit="${esc(cat.id)}" title="Редагувати" aria-label="Редагувати">✏️</button>
+                      <button type="button" class="icon-btn" style="width:34px; height:34px; font-size:15px; background:var(--red-soft); border-color:transparent;" data-mcat-del="${esc(cat.id)}" title="Видалити" aria-label="Видалити">🗑️</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `);
+
+          document.querySelectorAll('[data-mcat-type]').forEach(b => {
+            b.onclick = () => { catType = b.dataset.mcatType; renderManageList(); };
+          });
+          document.getElementById('mcatAddBtn').onclick = () => openCategoryModal(catType, null, () => openManageCategoriesModal(catType));
+          document.querySelectorAll('[data-mcat-edit]').forEach(b => {
+            b.onclick = () => openCategoryModal(catType, b.dataset.mcatEdit, () => openManageCategoriesModal(catType));
+          });
+          document.querySelectorAll('[data-mcat-del]').forEach(b => {
+            b.onclick = () => openDeleteCategoryModal(b.dataset.mcatDel, () => openManageCategoriesModal(catType));
+          });
+        }
+
+        renderManageList();
+      }
+
+      function openDeleteCategoryModal(catId, onDone = null) {
+        const cat = state.categories.find(c => c.id === catId);
+        if (!cat) return;
+
+        const others = state.categories.filter(c => c.type === cat.type && c.id !== catId);
+        if (!others.length) {
+          showToast('Має залишитись хоча б одна категорія цього типу');
+          return;
+        }
+
+        const txCount = state.transactions.filter(t => t.categoryId === catId).length;
+        let planMonthsCount = 0;
+        Object.keys(state.budgets || {}).forEach(mk => {
+          if (state.budgets[mk] && Number(state.budgets[mk][catId]) > 0) planMonthsCount++;
+        });
+
+        const preferredOtherId = cat.type === 'expense' ? 'cat_other_exp' : 'cat_other_inc';
+        const defaultTarget = others.find(c => c.id === preferredOtherId) || others[0];
+
+        openModal('Видалити категорію?', `
+          <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg-subtle); border-radius:14px; margin-bottom:14px;">
+            <div class="cat-ico" style="background:${cat.color}22;">${cat.icon}</div>
+            <div>
+              <div class="item-title" style="font-size:15.5px;">${esc(cat.name)}</div>
+              <div class="item-sub">${cat.type === 'expense' ? 'Категорія витрат' : 'Категорія доходів'}</div>
+            </div>
+          </div>
+
+          ${txCount > 0 ? `
+            <div class="form-group">
+              <div style="font-size:13px; color:var(--amber); margin-bottom:8px;">
+                ⚠️ У цій категорії є <b>${txCount}</b> операцій. Оберіть, куди їх перенести, щоб зберегти історію та аналітику:
+              </div>
+              <label class="form-label">Перенести операції в категорію</label>
+              <select class="form-select" id="reassignCatSel">
+                ${others.map(o => `<option value="${esc(o.id)}" ${o.id === defaultTarget.id ? 'selected' : ''}>${o.icon} ${esc(o.name)}</option>`).join('')}
+              </select>
+            </div>
+          ` : `
+            <div style="font-size:13.5px; color:var(--text-secondary); margin-bottom:14px;">
+              Операцій у цій категорії немає — її можна безпечно видалити.
+            </div>
+          `}
+
+          ${planMonthsCount > 0 ? `
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:14px;">
+              Також буде прибрано заплановані ліміти для цієї категорії (${planMonthsCount} міс.).
+            </div>
+          ` : ''}
+
+          <div style="display:flex; gap:10px; margin-top:6px;">
+            <button type="button" class="btn btn-subtle" style="flex:1;" id="cancelDelCatBtn">Скасувати</button>
+            <button type="button" class="btn btn-danger" style="flex:1;" id="confirmDelCatBtn">Видалити</button>
+          </div>
+        `);
+
+        document.getElementById('cancelDelCatBtn').onclick = () => {
+          if (onDone) onDone();
+          else closeModal();
+        };
+
+        document.getElementById('confirmDelCatBtn').onclick = () => {
+          if (txCount > 0) {
+            const targetId = document.getElementById('reassignCatSel').value;
+            state.transactions.forEach(t => {
+              if (t.categoryId === catId) t.categoryId = targetId;
+            });
+          }
+          Object.keys(state.budgets || {}).forEach(mk => {
+            if (state.budgets[mk] && catId in state.budgets[mk]) {
+              delete state.budgets[mk][catId];
+            }
+          });
+          state.categories = state.categories.filter(c => c.id !== catId);
+          saveState();
+          renderAll();
+          showToast(txCount > 0 ? 'Категорію видалено, операції перенесено' : 'Категорію видалено');
+          if (onDone) onDone();
+          else closeModal();
+        };
+      }
+
+      // MODAL: Add / Edit Custom Category
+      function openCategoryModal(defaultType = 'expense', editCatId = null, onDone = null) {
+        const existing = editCatId ? state.categories.find(c => c.id === editCatId) : null;
+        const emojis = ['🛒','⛽','☕','🏠','💊','👕','🎬','📱','🐱','🎁','📚','📦','🛍️','🍔','🚕','✈️','🏋️','🎮','💐','🛠️','⚡','🎓','👶','💼','🏆','💻','✨','💰','📈','🪙'];
+        const palette = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#f43f5e','#ec4899','#06b6d4','#6366f1','#f97316','#eab308','#14b8a6','#64748b'];
+        let chosenIcon = existing ? existing.icon : emojis[12];
+        let chosenColor = existing ? existing.color : palette[state.categories.length % palette.length];
+        if (!emojis.includes(chosenIcon)) emojis.unshift(chosenIcon);
+
+        openModal(existing ? 'Редагувати категорію' : 'Нова категорія', `
           <div class="form-group">
             <label class="form-label">Назва</label>
-            <input type="text" class="form-input" id="newCatName" placeholder="Напр. Спортзал">
+            <input type="text" class="form-input" id="newCatName" value="${esc(existing ? existing.name : '')}" placeholder="Напр. Спортзал">
           </div>
           <div class="form-group">
             <label class="form-label">Тип</label>
-            <select class="form-select" id="newCatType">
-              <option value="expense" ${defaultType === 'expense' ? 'selected' : ''}>Витрата</option>
-              <option value="income" ${defaultType === 'income' ? 'selected' : ''}>Дохід</option>
+            <select class="form-select" id="newCatType" ${existing ? 'disabled' : ''}>
+              <option value="expense" ${(existing ? existing.type : defaultType) === 'expense' ? 'selected' : ''}>Витрата</option>
+              <option value="income" ${(existing ? existing.type : defaultType) === 'income' ? 'selected' : ''}>Дохід</option>
             </select>
           </div>
           <div class="form-group">
+            <label class="form-label">Колір</label>
+            <div class="color-row" id="catColorPicker">
+              ${palette.map(col => `<button type="button" class="color-dot ${col === chosenColor ? 'selected' : ''}" data-ccol="${col}" style="background:${col}; width:28px; height:28px;"></button>`).join('')}
+            </div>
+          </div>
+          <div class="form-group">
             <label class="form-label">Іконка</label>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;" id="emojiPicker">
+            <div style="display:flex; flex-wrap:wrap; gap:7px;" id="emojiPicker">
               ${emojis.map(e => `<button type="button" class="icon-btn" data-em="${e}" style="${e === chosenIcon ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}">${e}</button>`).join('')}
             </div>
           </div>
-          <button class="btn btn-primary btn-block" id="saveNewCatBtn">Додати категорію</button>
+          <div style="display:flex; gap:10px; margin-top:12px;">
+            ${existing ? '<button type="button" class="btn btn-danger" id="delCatFromEditBtn">Видалити</button>' : ''}
+            <button type="button" class="btn btn-primary" style="flex:1;" id="saveNewCatBtn">${existing ? 'Зберегти зміни' : 'Додати категорію'}</button>
+          </div>
         `);
+
+        document.querySelectorAll('#catColorPicker .color-dot').forEach(dot => {
+          dot.onclick = () => {
+            chosenColor = dot.dataset.ccol;
+            document.querySelectorAll('#catColorPicker .color-dot').forEach(d => d.classList.toggle('selected', d === dot));
+          };
+        });
         document.querySelectorAll('#emojiPicker button').forEach(b => {
           b.onclick = () => {
             chosenIcon = b.dataset.em;
@@ -3018,19 +3185,30 @@
         document.getElementById('saveNewCatBtn').onclick = () => {
           const name = document.getElementById('newCatName').value.trim();
           if (!name) { showToast('Введіть назву категорії'); return; }
-          const palette = ['#10b981','#3b82f6','#f59e0b','#8b5cf6','#f43f5e','#06b6d4','#ec4899'];
-          state.categories.push({
-            id: uid('cat'),
-            name,
-            icon: chosenIcon,
-            color: palette[state.categories.length % palette.length],
-            type: document.getElementById('newCatType').value
-          });
+          if (existing) {
+            existing.name = name;
+            existing.icon = chosenIcon;
+            existing.color = chosenColor;
+          } else {
+            state.categories.push({
+              id: uid('cat'),
+              name,
+              icon: chosenIcon,
+              color: chosenColor,
+              type: document.getElementById('newCatType').value
+            });
+          }
           saveState();
-          closeModal();
           renderAll();
-          showToast('Категорію додано');
+          showToast(existing ? 'Категорію оновлено' : 'Категорію додано');
+          if (onDone) onDone();
+          else closeModal();
         };
+
+        const delBtn = document.getElementById('delCatFromEditBtn');
+        if (delBtn) {
+          delBtn.onclick = () => openDeleteCategoryModal(existing.id, onDone);
+        }
       }
 
       // MODAL: Settings, Currency Rates, Export/Import JSON & CSV, Reset Demo
@@ -3053,7 +3231,10 @@
 
           <div class="form-group">
             <label class="form-label">Категорії</label>
-            <button class="btn btn-subtle btn-block" id="setAddCatBtn">+ Додати власну категорію</button>
+            <div style="display:grid; gap:8px;">
+              <button class="btn btn-subtle btn-block" id="setManageCatsBtn">🗂️ Керувати категоріями (редагувати / видалити)</button>
+              <button class="btn btn-subtle btn-block" id="setAddCatBtn">+ Додати власну категорію</button>
+            </div>
           </div>
 
           <div class="form-group" style="margin-top:14px;">
@@ -3083,6 +3264,7 @@
           showToast('Курси валют оновлено');
         };
 
+        document.getElementById('setManageCatsBtn').onclick = () => openManageCategoriesModal('expense');
         document.getElementById('setAddCatBtn').onclick = () => openCategoryModal('expense');
 
         document.getElementById('exportJsonBtn').onclick = () => {
