@@ -767,6 +767,37 @@
     }
     .paste-pay-btn:active { transform: scale(0.98); }
 
+    /* Reorder & Sign Controls */
+    .order-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .order-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .order-btn:active { transform: scale(0.9); }
+    .order-btn:disabled {
+      opacity: 0.28;
+      cursor: default;
+      pointer-events: none;
+    }
+    .seg-btn.active.pos { color: var(--accent); }
+    .seg-btn.active.neg { color: var(--red); }
+
     /* Buttons */
     .btn {
       border: none;
@@ -1247,6 +1278,50 @@
         showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
       }
 
+      function parseSignedNumber(raw) {
+        if (raw == null) return 0;
+        let s = String(raw).trim().replace(/[\s\u00A0\u202F]/g, '');
+        if (!s || s === '-' || s === '−' || s === '+') return 0;
+        s = s.replace(/−/g, '-').replace(/,/g, '.');
+        const isNeg = s.startsWith('-');
+        s = s.replace(/[^0-9.]/g, '');
+        const parts = s.split('.');
+        if (parts.length > 2) s = parts[0] + '.' + parts.slice(1).join('');
+        const num = parseFloat(s);
+        if (!isFinite(num)) return 0;
+        return isNeg ? -Math.abs(num) : Math.abs(num);
+      }
+
+      function moveAccount(accId, dir) {
+        const idx = state.accounts.findIndex(a => a.id === accId);
+        const swapIdx = idx + dir;
+        if (idx < 0 || swapIdx < 0 || swapIdx >= state.accounts.length) return;
+        const tmp = state.accounts[idx];
+        state.accounts[idx] = state.accounts[swapIdx];
+        state.accounts[swapIdx] = tmp;
+        saveState();
+        renderAll();
+      }
+
+      function moveCategory(catId, dir) {
+        const target = state.categories.find(c => c.id === catId);
+        if (!target) return;
+        const sameTypeIndices = [];
+        state.categories.forEach((c, idx) => {
+          if (c.type === target.type) sameTypeIndices.push(idx);
+        });
+        const pos = sameTypeIndices.findIndex(idx => state.categories[idx].id === catId);
+        const swapPos = pos + dir;
+        if (pos < 0 || swapPos < 0 || swapPos >= sameTypeIndices.length) return;
+        const i1 = sameTypeIndices[pos];
+        const i2 = sameTypeIndices[swapPos];
+        const tmp = state.categories[i1];
+        state.categories[i1] = state.categories[i2];
+        state.categories[i2] = tmp;
+        saveState();
+        renderAll();
+      }
+
       // Demo Data Generator (6 months ending in current month)
       function buildDemoState() {
         const curM = getCurrentMonthKey();
@@ -1705,7 +1780,10 @@
           <!-- Accounts Carousel -->
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span class="card-title">💳 Мої рахунки</span>
-            <button class="link-btn" id="homeAddAccBtn">+ Додати</button>
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${state.accounts.length > 1 ? '<button class="link-btn" id="homeOrderAccBtn">⇅ Порядок</button>' : ''}
+              <button class="link-btn" id="homeAddAccBtn">+ Додати</button>
+            </div>
           </div>
           <div class="cards-carousel">
             ${state.accounts.length ? state.accounts.map(a => renderBankCardHTML(a, false)).join('') : '<div class="card" style="min-width:100%;">Додайте ваш перший рахунок</div>'}
@@ -1759,6 +1837,8 @@
         bindCommonClicks(root);
         const apBtn = document.getElementById('homeApplePayBtn');
         if (apBtn) apBtn.onclick = () => triggerApplePayPaste(parsed => openTransactionModal(null, parsed));
+        const ordAccBtn = document.getElementById('homeOrderAccBtn');
+        if (ordAccBtn) ordAccBtn.onclick = () => openReorderAccountsModal();
         const addBtn = document.getElementById('homeAddAccBtn');
         if (addBtn) addBtn.onclick = () => openAccountModal();
         const allLink = document.getElementById('homeAllTxLink');
@@ -1844,7 +1924,7 @@
               </div>
             </div>
             <div style="font-size:11.5px; color:var(--text-muted); margin-top:-6px; margin-bottom:8px;">
-              Натисніть на категорію, щоб редагувати або видалити її
+              Натисніть на категорію для редагування або «⚙️ Керувати» для зміни порядку й видалення
             </div>
             ${expCats.map(cat => {
               const plan = Number(ms.planMap[cat.id]) || 0;
@@ -2350,7 +2430,10 @@
           <div class="card">
             <div class="card-header">
               <div class="card-title">💼 Зведення по рахунках</div>
-              <button class="btn btn-primary btn-sm" id="accAddNewBtn">+ Новий рахунок</button>
+              <div style="display:flex; align-items:center; gap:6px;">
+                ${state.accounts.length > 1 ? '<button class="btn btn-subtle btn-sm" id="accReorderBtn">⇅ Порядок</button>' : ''}
+                <button class="btn btn-primary btn-sm" id="accAddNewBtn">+ Новий</button>
+              </div>
             </div>
             <div class="metrics-grid-3">
               <div class="metric-mini">
@@ -2373,6 +2456,8 @@
         const root = document.getElementById('view-accounts');
         root.innerHTML = html;
         bindCommonClicks(root);
+        const accReordBtn = document.getElementById('accReorderBtn');
+        if (accReordBtn) accReordBtn.onclick = () => openReorderAccountsModal();
         document.getElementById('accAddNewBtn').onclick = () => openAccountModal();
       }
 
@@ -2499,6 +2584,52 @@
       }
 
       // MODAL: Account Add / Edit (with Credit Card Live Preview!)
+      function openReorderAccountsModal() {
+        function renderReorderList() {
+          const bodyEl = document.getElementById('modalBody');
+          const prevScroll = bodyEl ? bodyEl.scrollTop : 0;
+
+          openModal('⇅ Порядок рахунків', `
+            <div style="font-size:12.5px; color:var(--text-secondary); margin-bottom:12px;">
+              Змінюйте порядок відображення карток і готівки кнопками <b>↑</b> та <b>↓</b>. Перший рахунок у списку підставляється за замовчуванням у нових операціях.
+            </div>
+            <div>
+              ${state.accounts.map((acc, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === state.accounts.length - 1;
+                return `
+                  <div class="list-item" style="cursor:default;">
+                    <div class="cat-ico ${esc(acc.color || 'grad-blue')}" style="color:#fff;">${ACCOUNT_TYPES[acc.type].icon}</div>
+                    <div class="item-main">
+                      <div class="item-title">${esc(acc.name)}</div>
+                      <div class="item-sub">${fmt(acc.balance, acc.currency)}${acc.type === 'credit' ? ' • Ліміт ' + fmt(acc.creditLimit, acc.currency) : ''}</div>
+                    </div>
+                    <div class="order-btns">
+                      <button type="button" class="order-btn" data-acc-up="${esc(acc.id)}" ${isFirst ? 'disabled' : ''} title="Вище" aria-label="Вище">↑</button>
+                      <button type="button" class="order-btn" data-acc-down="${esc(acc.id)}" ${isLast ? 'disabled' : ''} title="Нижче" aria-label="Нижче">↓</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="closeReorderAccBtn" style="margin-top:14px;">Готово</button>
+          `);
+
+          const newBody = document.getElementById('modalBody');
+          if (newBody) newBody.scrollTop = prevScroll;
+
+          document.querySelectorAll('[data-acc-up]').forEach(b => {
+            b.onclick = () => { moveAccount(b.dataset.accUp, -1); renderReorderList(); };
+          });
+          document.querySelectorAll('[data-acc-down]').forEach(b => {
+            b.onclick = () => { moveAccount(b.dataset.accDown, 1); renderReorderList(); };
+          });
+          document.getElementById('closeReorderAccBtn').onclick = closeModal;
+        }
+
+        renderReorderList();
+      }
+
       function openAccountModal(accId = null) {
         const acc = accId ? getAccountById(accId) : null;
         let selColor = acc ? acc.color : 'grad-blue';
@@ -2522,21 +2653,30 @@
               </select>
             </div>
           </div>
+
+          <div class="form-group" id="creditSignWrap" style="display:none; margin-bottom:10px;">
+            <label class="form-label">Знак балансу кредитної картки</label>
+            <div class="seg-control" style="margin-bottom:0;">
+              <button type="button" class="seg-btn pos" id="accSignPos">+ Власні кошти</button>
+              <button type="button" class="seg-btn neg" id="accSignNeg">− Мінус (борг)</button>
+            </div>
+          </div>
+
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" id="accBalLabel">Поточний баланс</label>
-              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="accBalance" value="${acc ? acc.balance : 0}">
+              <input type="text" inputmode="decimal" autocomplete="off" class="form-input" id="accBalance" value="${acc ? acc.balance : 0}" placeholder="0">
             </div>
             <div class="form-group" id="creditLimitWrap" style="display:none;">
               <label class="form-label">Кредитний ліміт</label>
-              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="accCreditLimit" value="${acc ? (acc.creditLimit || 0) : 0}" placeholder="50000">
+              <input type="text" inputmode="decimal" autocomplete="off" class="form-input" id="accCreditLimit" value="${acc ? (acc.creditLimit || 0) : 0}" placeholder="50000">
             </div>
           </div>
 
           <div class="live-preview-box" id="creditLivePreview" style="display:none;">
             <div class="live-preview-title">🏦 Превʼю кредитної картки</div>
             <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
-              Вкажіть відʼємний баланс (напр. <b>-5000</b>), якщо вже витратили частину ліміту, або додатний — якщо на картці є власні кошти.
+              Оберіть <b>«− Мінус (борг)»</b> вище, якщо вже витратили частину ліміту, або <b>«+ Власні кошти»</b> — якщо на картці є власні гроші.
             </div>
             <div class="metrics-grid-3">
               <div class="metric-mini" style="background:var(--bg-card);">
@@ -2579,21 +2719,55 @@
         const balInp = document.getElementById('accBalance');
         const limInp = document.getElementById('accCreditLimit');
         const limWrap = document.getElementById('creditLimitWrap');
+        const signWrap = document.getElementById('creditSignWrap');
+        const signPosBtn = document.getElementById('accSignPos');
+        const signNegBtn = document.getElementById('accSignNeg');
         const lpBox = document.getElementById('creditLivePreview');
+
+        function syncSignButtons() {
+          const raw = String(balInp.value || '').trim();
+          const isNeg = raw.startsWith('-') || raw.startsWith('−');
+          signPosBtn.classList.toggle('active', !isNeg);
+          signNegBtn.classList.toggle('active', isNeg);
+        }
+
+        function setBalanceSign(negative) {
+          const raw = String(balInp.value || '').trim().replace(/−/g, '-');
+          const unsigned = raw.replace(/^[+-]+/, '');
+          if (negative) {
+            if (!unsigned || unsigned === '0') {
+              balInp.value = '-';
+              balInp.focus();
+              try { balInp.setSelectionRange(1, 1); } catch (e) {}
+            } else {
+              balInp.value = '-' + unsigned;
+            }
+          } else {
+            balInp.value = unsigned || '0';
+          }
+          updateCreditPreview();
+        }
 
         function updateCreditPreview() {
           const isCred = typeSel.value === 'credit';
           limWrap.style.display = isCred ? 'block' : 'none';
+          signWrap.style.display = isCred ? 'block' : 'none';
           lpBox.style.display = isCred ? 'block' : 'none';
           document.getElementById('accBalLabel').textContent = isCred ? 'Баланс (власні / мінус борг)' : 'Поточний баланс';
+          syncSignButtons();
           if (isCred) {
-            const cs = getCreditStats({ balance: Number(balInp.value) || 0, creditLimit: Math.max(0, Number(limInp.value) || 0) });
+            const balVal = parseSignedNumber(balInp.value);
+            const limVal = Math.max(0, parseSignedNumber(limInp.value));
+            const cs = getCreditStats({ balance: balVal, creditLimit: limVal });
             const cur = curSel.value;
             document.getElementById('lpAvail').textContent = fmt(cs.available, cur);
             document.getElementById('lpUsed').textContent = fmt(cs.used, cur);
             document.getElementById('lpOwn').textContent = fmt(cs.ownFunds, cur);
           }
         }
+
+        signPosBtn.onclick = () => setBalanceSign(false);
+        signNegBtn.onclick = () => setBalanceSign(true);
         typeSel.onchange = updateCreditPreview;
         curSel.onchange = updateCreditPreview;
         balInp.oninput = updateCreditPreview;
@@ -2615,8 +2789,8 @@
             name,
             type: typeSel.value,
             currency: curSel.value,
-            balance: Number(balInp.value) || 0,
-            creditLimit: typeSel.value === 'credit' ? Math.max(0, Number(limInp.value) || 0) : 0,
+            balance: parseSignedNumber(balInp.value),
+            creditLimit: typeSel.value === 'credit' ? Math.max(0, parseSignedNumber(limInp.value)) : 0,
             color: selColor,
             includeInTotal: document.getElementById('accInclude').checked
           };
@@ -3461,6 +3635,9 @@
         let catType = initialType;
 
         function renderManageList() {
+          const bodyEl = document.getElementById('modalBody');
+          const prevScroll = bodyEl ? bodyEl.scrollTop : 0;
+
           const list = state.categories.filter(c => c.type === catType);
           const txCounts = {};
           state.transactions.forEach(t => {
@@ -3473,21 +3650,28 @@
               <button type="button" class="seg-btn ${catType === 'income' ? 'active' : ''}" data-mcat-type="income">Доходи</button>
             </div>
 
-            <button type="button" class="btn btn-primary btn-block" id="mcatAddBtn" style="margin-bottom:12px;">+ Додати нову категорію</button>
+            <button type="button" class="btn btn-primary btn-block" id="mcatAddBtn" style="margin-bottom:10px;">+ Додати нову категорію</button>
+            <div style="font-size:12px; color:var(--text-secondary); margin-bottom:8px;">
+              Змінюйте порядок кнопками <b>↑</b> та <b>↓</b> — він застосовується в «Бюджеті» та при додаванні операцій.
+            </div>
 
             <div>
-              ${list.map(cat => {
+              ${list.map((cat, idx) => {
                 const cnt = txCounts[cat.id] || 0;
+                const isFirst = idx === 0;
+                const isLast = idx === list.length - 1;
                 return `
-                  <div class="list-item" style="cursor:default;">
-                    <div class="cat-ico" style="background:${cat.color}22;">${cat.icon}</div>
+                  <div class="list-item" style="cursor:default; gap:9px;">
+                    <div class="cat-ico" style="background:${cat.color}22; width:36px; height:36px; font-size:17px;">${cat.icon}</div>
                     <div class="item-main">
                       <div class="item-title">${esc(cat.name)}</div>
                       <div class="item-sub">${cnt > 0 ? cnt + ' оп.' : 'Немає операцій'}</div>
                     </div>
-                    <div style="display:flex; gap:6px; flex-shrink:0;">
-                      <button type="button" class="icon-btn" style="width:34px; height:34px; font-size:15px;" data-mcat-edit="${esc(cat.id)}" title="Редагувати" aria-label="Редагувати">✏️</button>
-                      <button type="button" class="icon-btn" style="width:34px; height:34px; font-size:15px; background:var(--red-soft); border-color:transparent;" data-mcat-del="${esc(cat.id)}" title="Видалити" aria-label="Видалити">🗑️</button>
+                    <div class="order-btns">
+                      <button type="button" class="order-btn" data-mcat-up="${esc(cat.id)}" ${isFirst ? 'disabled' : ''} title="Вище" aria-label="Вище">↑</button>
+                      <button type="button" class="order-btn" data-mcat-down="${esc(cat.id)}" ${isLast ? 'disabled' : ''} title="Нижче" aria-label="Нижче">↓</button>
+                      <button type="button" class="order-btn" style="font-size:13px;" data-mcat-edit="${esc(cat.id)}" title="Редагувати" aria-label="Редагувати">✏️</button>
+                      <button type="button" class="order-btn" style="font-size:13px; background:var(--red-soft); border-color:transparent;" data-mcat-del="${esc(cat.id)}" title="Видалити" aria-label="Видалити">🗑️</button>
                     </div>
                   </div>
                 `;
@@ -3495,10 +3679,19 @@
             </div>
           `);
 
+          const newBody = document.getElementById('modalBody');
+          if (newBody) newBody.scrollTop = prevScroll;
+
           document.querySelectorAll('[data-mcat-type]').forEach(b => {
             b.onclick = () => { catType = b.dataset.mcatType; renderManageList(); };
           });
           document.getElementById('mcatAddBtn').onclick = () => openCategoryModal(catType, null, () => openManageCategoriesModal(catType));
+          document.querySelectorAll('[data-mcat-up]').forEach(b => {
+            b.onclick = () => { moveCategory(b.dataset.mcatUp, -1); renderManageList(); };
+          });
+          document.querySelectorAll('[data-mcat-down]').forEach(b => {
+            b.onclick = () => { moveCategory(b.dataset.mcatDown, 1); renderManageList(); };
+          });
           document.querySelectorAll('[data-mcat-edit]').forEach(b => {
             b.onclick = () => openCategoryModal(catType, b.dataset.mcatEdit, () => openManageCategoriesModal(catType));
           });
@@ -3746,9 +3939,10 @@
           <button class="btn btn-blue btn-block" id="saveRatesBtn" style="margin-bottom:14px;">Зберегти курси</button>
 
           <div class="form-group">
-            <label class="form-label">Категорії</label>
+            <label class="form-label">Рахунки та категорії</label>
             <div style="display:grid; gap:8px;">
-              <button class="btn btn-subtle btn-block" id="setManageCatsBtn">🗂️ Керувати категоріями (редагувати / видалити)</button>
+              <button class="btn btn-subtle btn-block" id="setReorderAccsBtn">⇅ Порядок відображення рахунків</button>
+              <button class="btn btn-subtle btn-block" id="setManageCatsBtn">🗂️ Категорії (порядок / редагувати / видалити)</button>
               <button class="btn btn-subtle btn-block" id="setAddCatBtn">+ Додати власну категорію</button>
             </div>
           </div>
@@ -3785,6 +3979,7 @@
           showToast('Курси валют оновлено');
         };
 
+        document.getElementById('setReorderAccsBtn').onclick = () => openReorderAccountsModal();
         document.getElementById('setManageCatsBtn').onclick = () => openManageCategoriesModal('expense');
         document.getElementById('setAddCatBtn').onclick = () => openCategoryModal('expense');
         document.getElementById('setShortcutHelpBtn').onclick = () => openShortcutHelpModal();
