@@ -1353,13 +1353,24 @@
         }, 0);
       }
 
+      function monthsBetween(mkA, mkB) {
+        if (!mkA || !mkB) return 0;
+        const [yA, mA] = mkA.split('-').map(Number);
+        const [yB, mB] = mkB.split('-').map(Number);
+        return (yB - yA) * 12 + (mB - mA);
+      }
+
       function getInstallmentsSummary(monthKey) {
         const items = [];
+        const upcomingItems = [];
         let activeCount = 0;
         let monthlyTotalUAH = 0;
         let unpaidThisMonthUAH = 0;
         let paidThisMonthUAH = 0;
         let totalRemainingUAH = 0;
+
+        const today = todayISO();
+        const curMk = getCurrentMonthKey();
 
         (state.debts || []).forEach(d => {
           if (d.type !== 'installment') return;
@@ -1369,42 +1380,89 @@
           activeCount++;
           const monthly = Number(d.monthlyPayment) > 0 ? Number(d.monthlyPayment) : rem;
           const paidInMonth = getInstallmentPaidInMonth(d, monthKey);
-          const monthlyForCalc = Math.min(rem + paidInMonth, monthly);
-          const unpaidInMonth = Math.max(0, Math.min(rem, monthly - paidInMonth));
           const remPaymentsCount = monthly > 0 ? Math.ceil(rem / monthly) : 1;
 
           monthlyTotalUAH += toUAH(Math.min(rem, monthly), d.currency);
-          unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
           paidThisMonthUAH += toUAH(paidInMonth, d.currency);
           totalRemainingUAH += toUAH(rem, d.currency);
 
-          items.push({
+          const nextDate = d.nextPaymentDate && /^\d{4}-\d{2}-\d{2}$/.test(d.nextPaymentDate) ? d.nextPaymentDate : '';
+          const nextMk = nextDate ? nextDate.slice(0, 7) : '';
+
+          let unpaidInMonth = 0;
+          let displayDate = nextDate;
+          let showOnHome = false;
+
+          if (monthKey >= curMk) {
+            if (monthKey === curMk) {
+              // Show on Home only if next payment is in THIS month, today or later, and not yet paid
+              let targetDate = nextDate;
+              if (!targetDate && d.paymentDay) {
+                const [y, m] = monthKey.split('-').map(Number);
+                const maxD = new Date(y, m, 0).getDate();
+                targetDate = monthKey + '-' + String(Math.min(d.paymentDay, maxD)).padStart(2, '0');
+              }
+              const targetMk = targetDate ? targetDate.slice(0, 7) : '';
+              if (targetMk === monthKey && targetDate >= today) {
+                unpaidInMonth = Math.max(0, Math.min(rem, monthly - paidInMonth));
+                displayDate = targetDate;
+                showOnHome = unpaidInMonth > 0.009;
+              }
+            } else {
+              // Future month preview (selectedMonth > currentMonth)
+              if (nextMk) {
+                const diff = monthsBetween(nextMk, monthKey);
+                if (diff === 0) {
+                  unpaidInMonth = Math.max(0, Math.min(rem, monthly - paidInMonth));
+                  displayDate = nextDate;
+                  showOnHome = unpaidInMonth > 0.009;
+                } else if (diff > 0) {
+                  const estRem = Math.max(0, rem - diff * monthly);
+                  if (estRem > 0.009) {
+                    unpaidInMonth = Math.max(0, Math.min(estRem, monthly - paidInMonth));
+                    displayDate = addMonthsToISO(nextDate, diff, d.paymentDay || null);
+                    showOnHome = unpaidInMonth > 0.009;
+                  }
+                }
+              }
+            }
+          }
+
+          if (showOnHome) {
+            unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
+          }
+
+          const entry = {
             debt: d,
             rem,
             monthly,
             paidInMonth,
             unpaidInMonth,
-            monthlyForCalc,
             remPaymentsCount,
-            isPaidThisMonth: unpaidInMonth <= 0.009
-          });
+            displayDate,
+            showOnHome,
+            isPaidThisMonth: paidInMonth >= Math.min(rem + paidInMonth, monthly) - 0.009
+          };
+          items.push(entry);
+          if (showOnHome) upcomingItems.push(entry);
         });
 
-        items.sort((a, b) => {
-          if (a.isPaidThisMonth !== b.isPaidThisMonth) return a.isPaidThisMonth ? 1 : -1;
-          return (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99');
-        });
+        upcomingItems.sort((a, b) => (a.displayDate || '9999-99-99').localeCompare(b.displayDate || '9999-99-99'));
+        items.sort((a, b) => (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99'));
 
-        return { activeCount, monthlyTotalUAH, unpaidThisMonthUAH, paidThisMonthUAH, totalRemainingUAH, items };
+        return { activeCount, monthlyTotalUAH, unpaidThisMonthUAH, paidThisMonthUAH, totalRemainingUAH, items, upcomingItems };
       }
 
       function getSubscriptionsSummary(monthKey) {
         const items = [];
+        const upcomingItems = [];
         let activeCount = 0;
         let monthlyEquivalentUAH = 0;
-        let dueThisMonthUAH = 0;
         let unpaidThisMonthUAH = 0;
         let paidThisMonthUAH = 0;
+
+        const today = todayISO();
+        const curMk = getCurrentMonthKey();
 
         (state.debts || []).forEach(d => {
           if (d.type !== 'subscription' || d.active === false) return;
@@ -1418,47 +1476,78 @@
           monthlyEquivalentUAH += monthlyEqUAH;
 
           const paidInMonth = getInstallmentPaidInMonth(d, monthKey);
-          const nextDate = d.nextPaymentDate || '';
-          const isOverdueFromEarlier = nextDate && nextDate < (monthKey + '-01');
-          const isDueInMonth = cycle === 'monthly'
-            ? true
-            : Boolean((nextDate && nextDate.startsWith(monthKey)) || paidInMonth > 0 || isOverdueFromEarlier);
-
-          const dueInMonth = isDueInMonth ? price : 0;
-          const unpaidInMonth = isDueInMonth ? Math.max(0, price - paidInMonth) : 0;
-          const isPaidThisMonth = isDueInMonth && unpaidInMonth <= 0.009;
-
-          dueThisMonthUAH += toUAH(dueInMonth, d.currency);
-          unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
           paidThisMonthUAH += toUAH(paidInMonth, d.currency);
 
-          items.push({
+          const nextDate = d.nextPaymentDate && /^\d{4}-\d{2}-\d{2}$/.test(d.nextPaymentDate) ? d.nextPaymentDate : '';
+          const nextMk = nextDate ? nextDate.slice(0, 7) : '';
+
+          let unpaidInMonth = 0;
+          let displayDate = nextDate;
+          let showOnHome = false;
+
+          if (monthKey >= curMk) {
+            if (monthKey === curMk) {
+              // Show on Home only if next charge is in THIS month, today or later, and not yet paid
+              let targetDate = nextDate;
+              if (!targetDate && cycle === 'monthly' && d.paymentDay) {
+                const [y, m] = monthKey.split('-').map(Number);
+                const maxD = new Date(y, m, 0).getDate();
+                targetDate = monthKey + '-' + String(Math.min(d.paymentDay, maxD)).padStart(2, '0');
+              }
+              const targetMk = targetDate ? targetDate.slice(0, 7) : '';
+              if (targetMk === monthKey && targetDate >= today) {
+                unpaidInMonth = Math.max(0, price - paidInMonth);
+                displayDate = targetDate;
+                showOnHome = unpaidInMonth > 0.009;
+              }
+            } else {
+              // Future month preview
+              if (nextMk) {
+                const diff = monthsBetween(nextMk, monthKey);
+                if (diff === 0) {
+                  unpaidInMonth = Math.max(0, price - paidInMonth);
+                  displayDate = nextDate;
+                  showOnHome = unpaidInMonth > 0.009;
+                } else if (diff > 0) {
+                  if (cycle === 'monthly' || (cycle === 'yearly' && diff % 12 === 0)) {
+                    unpaidInMonth = Math.max(0, price - paidInMonth);
+                    displayDate = addMonthsToISO(nextDate, diff, d.paymentDay || null);
+                    showOnHome = unpaidInMonth > 0.009;
+                  }
+                }
+              }
+            }
+          }
+
+          if (showOnHome) {
+            unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
+          }
+
+          const entry = {
             debt: d,
             price,
             cycle,
             paidInMonth,
-            dueInMonth,
             unpaidInMonth,
-            isDueInMonth,
-            isPaidThisMonth
-          });
+            displayDate,
+            showOnHome,
+            isPaidThisMonth: paidInMonth >= price - 0.009
+          };
+          items.push(entry);
+          if (showOnHome) upcomingItems.push(entry);
         });
 
-        items.sort((a, b) => {
-          const rankA = a.isDueInMonth ? (a.isPaidThisMonth ? 1 : 0) : 2;
-          const rankB = b.isDueInMonth ? (b.isPaidThisMonth ? 1 : 0) : 2;
-          if (rankA !== rankB) return rankA - rankB;
-          return (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99');
-        });
+        upcomingItems.sort((a, b) => (a.displayDate || '9999-99-99').localeCompare(b.displayDate || '9999-99-99'));
+        items.sort((a, b) => (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99'));
 
         return {
           activeCount,
           monthlyEquivalentUAH,
           yearlyTotalUAH: monthlyEquivalentUAH * 12,
-          dueThisMonthUAH,
           unpaidThisMonthUAH,
           paidThisMonthUAH,
-          items
+          items,
+          upcomingItems
         };
       }
 
@@ -1939,58 +2028,54 @@
                 <span class="metric-mini-val">${fmt(effectiveSafePerDay)}</span>
               </div>
             </div>
-            ${inst.activeCount > 0 ? `
+            ${inst.unpaidThisMonthUAH > 0 ? `
               <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
                 <span>🛍️ Оплата частинами (до сплати)</span>
-                <b class="${inst.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${inst.unpaidThisMonthUAH > 0 ? '−' + fmt(inst.unpaidThisMonthUAH) : 'Сплачено ✅'}</b>
+                <b class="text-amber">−${fmt(inst.unpaidThisMonthUAH)}</b>
               </div>
             ` : ''}
-            ${subs.activeCount > 0 ? `
-              <div style="margin-top:${inst.activeCount > 0 ? '6px' : '9px'}; ${inst.activeCount > 0 ? '' : 'padding-top:8px; border-top:1px solid var(--border);'} display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+            ${subs.unpaidThisMonthUAH > 0 ? `
+              <div style="margin-top:${inst.unpaidThisMonthUAH > 0 ? '6px' : '9px'}; ${inst.unpaidThisMonthUAH > 0 ? '' : 'padding-top:8px; border-top:1px solid var(--border);'} display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
                 <span>🔄 Підписки (до сплати)</span>
-                <b class="${subs.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${subs.unpaidThisMonthUAH > 0 ? '−' + fmt(subs.unpaidThisMonthUAH) : 'Сплачено ✅'}</b>
+                <b class="text-amber">−${fmt(subs.unpaidThisMonthUAH)}</b>
               </div>
             ` : ''}
           </div>
 
-          ${inst.activeCount > 0 ? `
+          ${inst.upcomingItems.length > 0 ? `
             <div class="card">
               <div class="card-header" style="margin-bottom:8px;">
-                <div class="card-title">🛍️ Оплата частинами (${inst.activeCount})</div>
+                <div class="card-title">🛍️ Оплата частинами (${inst.upcomingItems.length})</div>
                 <button class="link-btn" id="homeOpenInstBtn">Детальніше →</button>
               </div>
               <div class="metrics-grid-3" style="margin-bottom:10px;">
                 <div class="metric-mini">
-                  <span class="metric-mini-lbl">Платіж / міс.</span>
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val text-amber">${fmt(inst.unpaidThisMonthUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Усіх / міс.</span>
                   <span class="metric-mini-val">${fmt(inst.monthlyTotalUAH)}</span>
                 </div>
                 <div class="metric-mini">
-                  <span class="metric-mini-lbl">До сплати</span>
-                  <span class="metric-mini-val ${inst.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${inst.unpaidThisMonthUAH > 0 ? fmt(inst.unpaidThisMonthUAH) : '0 ₴ ✅'}</span>
-                </div>
-                <div class="metric-mini">
-                  <span class="metric-mini-lbl">Залишок</span>
+                  <span class="metric-mini-lbl">Загальний зал.</span>
                   <span class="metric-mini-val text-red">${fmt(inst.totalRemainingUAH)}</span>
                 </div>
               </div>
-              ${inst.items.slice(0, 4).map(item => {
+              ${inst.upcomingItems.map(item => {
                 const d = item.debt;
-                const isOverdue = !item.isPaidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
                 return `
                   <div class="list-item" data-pay-home-inst="${esc(d.id)}" style="padding:8px 0;">
                     <div class="cat-ico" style="background:var(--purple-soft); width:36px; height:36px; font-size:17px;">🛍️</div>
                     <div class="item-main">
                       <div class="item-title">${esc(d.person)}</div>
                       <div class="item-sub">
-                        ${item.isPaidThisMonth
-                          ? '<span class="text-green">Сплачено в цьому міс. ✅</span>'
-                          : `${d.nextPaymentDate ? (isOverdue ? '<span class="text-red">Прострочено: ' + formatDateUA(d.nextPaymentDate) + '</span>' : 'Дата: ' + formatDateUA(d.nextPaymentDate)) : d.paymentDay + '-го числа'}`}
-                        • зал. ${fmt(item.rem, d.currency)}
+                        Дата: ${item.displayDate ? formatDateUA(item.displayDate) : (d.paymentDay + '-го числа')} • зал. ${fmt(item.rem, d.currency)}
                       </div>
                     </div>
                     <div class="item-right">
-                      <div class="item-amount ${item.isPaidThisMonth ? 'text-green' : 'text-amber'}">${fmt(item.isPaidThisMonth ? item.monthly : item.unpaidInMonth, d.currency)}</div>
-                      <div class="item-date">${item.isPaidThisMonth ? 'внесено' : 'до сплати'}</div>
+                      <div class="item-amount text-amber">${fmt(item.unpaidInMonth, d.currency)}</div>
+                      <div class="item-date">до сплати</div>
                     </div>
                   </div>
                 `;
@@ -1998,29 +2083,28 @@
             </div>
           ` : ''}
 
-          ${subs.activeCount > 0 ? `
+          ${subs.upcomingItems.length > 0 ? `
             <div class="card">
               <div class="card-header" style="margin-bottom:8px;">
-                <div class="card-title">🔄 Платні підписки (${subs.activeCount})</div>
+                <div class="card-title">🔄 Платні підписки (${subs.upcomingItems.length})</div>
                 <button class="link-btn" id="homeOpenSubsBtn">Детальніше →</button>
               </div>
               <div class="metrics-grid-3" style="margin-bottom:10px;">
                 <div class="metric-mini">
-                  <span class="metric-mini-lbl">Всього / міс.</span>
-                  <span class="metric-mini-val">${fmt(subs.monthlyEquivalentUAH)}</span>
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val text-amber">${fmt(subs.unpaidThisMonthUAH)}</span>
                 </div>
                 <div class="metric-mini">
-                  <span class="metric-mini-lbl">До сплати</span>
-                  <span class="metric-mini-val ${subs.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${subs.unpaidThisMonthUAH > 0 ? fmt(subs.unpaidThisMonthUAH) : '0 ₴ ✅'}</span>
+                  <span class="metric-mini-lbl">Усіх / міс.</span>
+                  <span class="metric-mini-val">${fmt(subs.monthlyEquivalentUAH)}</span>
                 </div>
                 <div class="metric-mini">
                   <span class="metric-mini-lbl">На рік</span>
                   <span class="metric-mini-val text-blue">${fmt(subs.yearlyTotalUAH)}</span>
                 </div>
               </div>
-              ${subs.items.slice(0, 4).map(item => {
+              ${subs.upcomingItems.map(item => {
                 const d = item.debt;
-                const isOverdue = item.isDueInMonth && !item.isPaidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
                 const cycleLbl = item.cycle === 'yearly' ? 'щороку' : 'щомісяця';
                 return `
                   <div class="list-item" data-pay-home-inst="${esc(d.id)}" style="padding:8px 0;">
@@ -2028,15 +2112,12 @@
                     <div class="item-main">
                       <div class="item-title">${esc(d.person)}</div>
                       <div class="item-sub">
-                        ${item.isPaidThisMonth
-                          ? '<span class="text-green">Сплачено в цьому міс. ✅</span>'
-                          : `${d.nextPaymentDate ? (isOverdue ? '<span class="text-red">Прострочено: ' + formatDateUA(d.nextPaymentDate) + '</span>' : 'Списання: ' + formatDateUA(d.nextPaymentDate)) : d.paymentDay + '-го числа'}`}
-                        • ${cycleLbl}
+                        Списання: ${item.displayDate ? formatDateUA(item.displayDate) : (d.paymentDay + '-го числа')} • ${cycleLbl}
                       </div>
                     </div>
                     <div class="item-right">
-                      <div class="item-amount ${item.isPaidThisMonth ? 'text-green' : (item.isDueInMonth ? 'text-amber' : '')}">${fmt(item.price, d.currency)}</div>
-                      <div class="item-date">${item.isPaidThisMonth ? 'сплачено' : (item.isDueInMonth ? 'до сплати' : 'річна')}</div>
+                      <div class="item-amount text-amber">${fmt(item.unpaidInMonth, d.currency)}</div>
+                      <div class="item-date">до сплати</div>
                     </div>
                   </div>
                 `;
@@ -2835,11 +2916,10 @@
               const cycle = d.billingCycle === 'yearly' ? 'yearly' : 'monthly';
               const isPaused = d.active === false;
               const paidInCur = getInstallmentPaidInMonth(d, curMk);
-              const isDueInCur = cycle === 'monthly'
-                ? true
-                : Boolean((d.nextPaymentDate && d.nextPaymentDate.startsWith(curMk)) || paidInCur > 0 || (d.nextPaymentDate && d.nextPaymentDate < curMk + '-01'));
-              const paidThisMonth = !isPaused && isDueInCur && (price - paidInCur) <= 0.009;
-              const isOverdue = !isPaused && isDueInCur && !paidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+              const nextMk = d.nextPaymentDate && /^\d{4}-\d{2}-\d{2}$/.test(d.nextPaymentDate) ? d.nextPaymentDate.slice(0, 7) : '';
+              const isFutureMonth = nextMk && nextMk > curMk;
+              const paidThisMonth = !isPaused && paidInCur >= price - 0.009;
+              const isPastDate = !isPaused && !paidThisMonth && !isFutureMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
               const payDay = d.paymentDay || (d.nextPaymentDate ? Number(d.nextPaymentDate.slice(8, 10)) : '');
               const uahHint = d.currency !== 'UAH' ? `≈ ${fmt(toUAH(price, d.currency))}` : (cycle === 'yearly' ? `≈ ${fmt(toUAH(price / 12, d.currency))}/міс.` : '');
 
@@ -2854,10 +2934,10 @@
                       ${!isPaused ? `
                         <div class="item-date" style="margin-top:3px;">
                           ${paidThisMonth
-                            ? '<span class="text-green">Сплачено в цьому місяці ✅</span>'
+                            ? `<span class="text-green">Сплачено в цьому місяці ✅</span>${d.nextPaymentDate ? ' • наст. ' + formatDateUA(d.nextPaymentDate) : ''}`
                             : (d.nextPaymentDate
-                                ? (isOverdue
-                                    ? `<span class="text-red">Прострочено: ${formatDateUA(d.nextPaymentDate)}</span>`
+                                ? (isPastDate
+                                    ? `<span class="text-amber">Дата минула: ${formatDateUA(d.nextPaymentDate)}</span>`
                                     : `Наступне списання: <b>${formatDateUA(d.nextPaymentDate)}</b>`)
                                 : '')}
                         </div>
@@ -2898,12 +2978,13 @@
             if (isInst) {
               const monthly = Number(d.monthlyPayment) > 0 ? Number(d.monthlyPayment) : rem;
               const paidInCur = getInstallmentPaidInMonth(d, curMk);
-              const unpaidInCur = Math.max(0, Math.min(rem, monthly - paidInCur));
-              const paidThisMonth = !isSettled && unpaidInCur <= 0.009;
+              const nextMk = d.nextPaymentDate && /^\d{4}-\d{2}-\d{2}$/.test(d.nextPaymentDate) ? d.nextPaymentDate.slice(0, 7) : '';
+              const isFutureMonth = nextMk && nextMk > curMk;
+              const paidThisMonth = !isSettled && paidInCur >= Math.min(rem + paidInCur, monthly) - 0.009;
               const remCount = monthly > 0 ? Math.ceil(rem / monthly) : 1;
               const payDay = d.paymentDay || (d.nextPaymentDate ? Number(d.nextPaymentDate.slice(8, 10)) : '');
-              const isOverdue = !isSettled && !paidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
-              const nextBtnAmt = Math.min(rem, unpaidInCur > 0 ? unpaidInCur : monthly);
+              const isPastDate = !isSettled && !paidThisMonth && !isFutureMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+              const nextBtnAmt = Math.min(rem, (!isFutureMonth && paidInCur > 0 && monthly > paidInCur) ? (monthly - paidInCur) : monthly);
 
               return `
                 <div class="debt-card">
@@ -2916,10 +2997,10 @@
                       ${!isSettled ? `
                         <div class="item-date" style="margin-top:3px;">
                           ${paidThisMonth
-                            ? '<span class="text-green">Сплачено в цьому місяці ✅</span>'
+                            ? `<span class="text-green">Сплачено в цьому місяці ✅</span>${d.nextPaymentDate ? ' • наст. ' + formatDateUA(d.nextPaymentDate) : ''}`
                             : (d.nextPaymentDate
-                                ? (isOverdue
-                                    ? `<span class="text-red">Прострочено: ${formatDateUA(d.nextPaymentDate)}</span>`
+                                ? (isPastDate
+                                    ? `<span class="text-amber">Дата минула: ${formatDateUA(d.nextPaymentDate)}</span>`
                                     : `Наступний платіж: <b>${formatDateUA(d.nextPaymentDate)}</b>`)
                                 : '')}
                           ${!isSettled ? ` • ще ~${remCount} плат.` : ''}
@@ -3987,7 +4068,7 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Дата списання</label>
+                  <label class="form-label">Дата наступного списання</label>
                   <input type="date" class="form-input" id="debtNextDate" value="${esc(initNextDate)}">
                 </div>
               </div>
@@ -4003,7 +4084,7 @@
                   <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtMonthly" value="${esc(initMonthly)}" placeholder="0">
                 </div>
                 <div class="form-group">
-                  <label class="form-label">Дата платежу</label>
+                  <label class="form-label">Дата наступного платежу</label>
                   <input type="date" class="form-input" id="debtNextDate" value="${esc(initNextDate)}">
                 </div>
               </div>
