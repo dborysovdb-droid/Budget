@@ -1217,6 +1217,7 @@
       let analyticsDonutType = 'expense';
       let analyticsTopType = 'expense';
       let selectedChartMonth = null;
+      let budgetSubTab = 'plan'; // 'plan' | 'mandatory'
       let debtFilterTab = 'lent'; // lent, borrowed, settled
 
       // Helpers
@@ -1551,6 +1552,162 @@
         };
       }
 
+      function resolveIncomeSourceCategoryId(sourceCatId) {
+        if (sourceCatId === '__all_income__') return '__all_income__';
+        if (sourceCatId && state && Array.isArray(state.categories)) {
+          const exact = state.categories.find(c => c.id === sourceCatId && c.type === 'income');
+          if (exact) return exact.id;
+          if (sourceCatId === 'cat_salary') {
+            const byName = state.categories.find(c => c.type === 'income' && /зарплат/i.test(c.name || ''));
+            if (byName) return byName.id;
+          }
+        }
+        return sourceCatId || 'cat_salary';
+      }
+
+      function getIncomeSourceLabel(sourceCatId) {
+        const resolved = resolveIncomeSourceCategoryId(sourceCatId);
+        if (resolved === '__all_income__') return '💰 Усі доходи';
+        const cat = state.categories.find(c => c.id === resolved);
+        if (cat) return `${cat.icon} ${cat.name}`;
+        return '💼 Зарплата';
+      }
+
+      function getMandatorySourceIncomeUAH(sourceCatId, monthKey) {
+        const resolved = resolveIncomeSourceCategoryId(sourceCatId);
+        let sum = 0;
+        (state.transactions || []).forEach(t => {
+          if (t.type !== 'income' || !t.date || !t.date.startsWith(monthKey)) return;
+          if (resolved === '__all_income__' || t.categoryId === resolved) {
+            sum += toUAH(t.amount, t.currency);
+          }
+        });
+        return Math.round(sum * 100) / 100;
+      }
+
+      function buildDefaultMandatoryPayments() {
+        return [
+          {
+            id: 'mand_esv',
+            name: 'ЄСВ',
+            icon: '🏛️',
+            mode: 'fixed',
+            value: 1760,
+            currency: 'UAH',
+            sourceCategoryId: 'cat_salary',
+            note: 'Єдиний соціальний внесок',
+            history: []
+          },
+          {
+            id: 'mand_ep',
+            name: 'Єдиний податок',
+            icon: '📊',
+            mode: 'percent',
+            value: 5,
+            currency: 'UAH',
+            sourceCategoryId: 'cat_salary',
+            note: 'Від надходжень по категорії «Зарплата»',
+            history: []
+          },
+          {
+            id: 'mand_vz',
+            name: 'Військовий збір',
+            icon: '🛡️',
+            mode: 'percent',
+            value: 1,
+            currency: 'UAH',
+            sourceCategoryId: 'cat_salary',
+            note: 'Від надходжень по категорії «Зарплата»',
+            history: []
+          }
+        ];
+      }
+
+      function getMandatoryPaidInMonth(item, monthKey) {
+        if (!item || !Array.isArray(item.history)) return 0;
+        return item.history.reduce((sum, h) => {
+          const hk = h && (h.monthKey || (h.date ? h.date.slice(0, 7) : ''));
+          if (hk === monthKey) return sum + (Number(h.amount) || 0);
+          return sum;
+        }, 0);
+      }
+
+      function getMandatorySummary(monthKey) {
+        const items = [];
+        const upcomingItems = [];
+        let totalCalculatedUAH = 0;
+        let totalPaidUAH = 0;
+        let unpaidThisMonthUAH = 0;
+
+        const curMk = getCurrentMonthKey();
+        const isCurrentOrFuture = monthKey >= curMk;
+        const salaryIncomeUAH = getMandatorySourceIncomeUAH('cat_salary', monthKey);
+
+        (state.mandatoryPayments || []).forEach(p => {
+          const mode = p.mode === 'percent' ? 'percent' : 'fixed';
+          const value = Math.max(0, Number(p.value) || 0);
+          const currency = CURRENCIES[p.currency] ? p.currency : 'UAH';
+          const sourceCategoryId = p.sourceCategoryId || 'cat_salary';
+
+          let baseIncomeUAH = 0;
+          let calcUAH = 0;
+          let calcNative = 0;
+          let displayCurrency = 'UAH';
+
+          if (mode === 'percent') {
+            baseIncomeUAH = getMandatorySourceIncomeUAH(sourceCategoryId, monthKey);
+            calcUAH = Math.round((baseIncomeUAH * (value / 100)) * 100) / 100;
+            calcNative = calcUAH;
+            displayCurrency = 'UAH';
+          } else {
+            calcNative = value;
+            calcUAH = Math.round(toUAH(value, currency) * 100) / 100;
+            displayCurrency = currency;
+          }
+
+          const paidNative = Math.round(getMandatoryPaidInMonth(p, monthKey) * 100) / 100;
+          const paidUAH = Math.round(toUAH(paidNative, displayCurrency) * 100) / 100;
+          const unpaidNative = Math.max(0, Math.round((calcNative - paidNative) * 100) / 100);
+          const unpaidUAH = Math.max(0, Math.round((calcUAH - paidUAH) * 100) / 100);
+          const isPaid = calcUAH > 0 && unpaidUAH <= 0.009;
+          const showOnHome = isCurrentOrFuture && unpaidUAH > 0.009;
+
+          totalCalculatedUAH += calcUAH;
+          totalPaidUAH += paidUAH;
+          if (showOnHome) unpaidThisMonthUAH += unpaidUAH;
+
+          const entry = {
+            item: p,
+            mode,
+            value,
+            displayCurrency,
+            sourceCategoryId,
+            sourceLabel: getIncomeSourceLabel(sourceCategoryId),
+            baseIncomeUAH,
+            calcNative,
+            calcUAH,
+            paidNative,
+            paidUAH,
+            unpaidNative,
+            unpaidUAH,
+            isPaid,
+            showOnHome
+          };
+          items.push(entry);
+          if (showOnHome) upcomingItems.push(entry);
+        });
+
+        return {
+          count: items.length,
+          salaryIncomeUAH,
+          totalCalculatedUAH: Math.round(totalCalculatedUAH * 100) / 100,
+          totalPaidUAH: Math.round(totalPaidUAH * 100) / 100,
+          unpaidThisMonthUAH: Math.round(unpaidThisMonthUAH * 100) / 100,
+          items,
+          upcomingItems
+        };
+      }
+
       // Demo Data Generator (6 months ending in current month)
       function buildDemoState() {
         const curM = getCurrentMonthKey();
@@ -1697,7 +1854,8 @@
           categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
           transactions,
           budgets,
-          debts
+          debts,
+          mandatoryPayments: buildDefaultMandatoryPayments()
         };
       }
 
@@ -1714,7 +1872,8 @@
           categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
           transactions: [],
           budgets: {},
-          debts: []
+          debts: [],
+          mandatoryPayments: buildDefaultMandatoryPayments()
         };
       }
 
@@ -1762,7 +1921,18 @@
               nextPaymentDate: d.nextPaymentDate || d.dueDate || '',
               currency: CURRENCIES[d.currency] ? d.currency : 'UAH',
               history: Array.isArray(d.history) ? d.history : []
-            })) : []
+            })) : [],
+            mandatoryPayments: Array.isArray(parsed.mandatoryPayments) ? parsed.mandatoryPayments.map(p => ({
+              id: p.id || uid('mand'),
+              name: p.name || 'Обовʼязковий платіж',
+              icon: p.icon || '📌',
+              mode: p.mode === 'percent' ? 'percent' : 'fixed',
+              value: Math.max(0, Number(p.value) || 0),
+              currency: CURRENCIES[p.currency] ? p.currency : 'UAH',
+              sourceCategoryId: p.sourceCategoryId || 'cat_salary',
+              note: p.note || '',
+              history: Array.isArray(p.history) ? p.history : []
+            })) : buildDefaultMandatoryPayments()
           };
           saveState();
         } catch (e) {
@@ -1937,7 +2107,8 @@
         const ms = getMonthSummary(selectedMonth);
         const inst = getInstallmentsSummary(selectedMonth);
         const subs = getSubscriptionsSummary(selectedMonth);
-        const mandatoryUnpaidUAH = inst.unpaidThisMonthUAH + subs.unpaidThisMonthUAH;
+        const mand = getMandatorySummary(selectedMonth);
+        const mandatoryUnpaidUAH = inst.unpaidThisMonthUAH + subs.unpaidThisMonthUAH + mand.unpaidThisMonthUAH;
         const freeAbovePlan = g.totalNet - ms.remainingPlannedObligations - mandatoryUnpaidUAH;
         const effectiveRemainingPlan = ms.plannedTotal > 0
           ? (ms.remainingPlan - mandatoryUnpaidUAH)
@@ -2040,7 +2211,55 @@
                 <b class="text-amber">−${fmt(subs.unpaidThisMonthUAH)}</b>
               </div>
             ` : ''}
+            ${mand.unpaidThisMonthUAH > 0 ? `
+              <div style="margin-top:${(inst.unpaidThisMonthUAH > 0 || subs.unpaidThisMonthUAH > 0) ? '6px' : '9px'}; ${(inst.unpaidThisMonthUAH > 0 || subs.unpaidThisMonthUAH > 0) ? '' : 'padding-top:8px; border-top:1px solid var(--border);'} display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>📌 Обовʼязкові платежі (до сплати)</span>
+                <b class="text-amber">−${fmt(mand.unpaidThisMonthUAH)}</b>
+              </div>
+            ` : ''}
           </div>
+
+          ${mand.upcomingItems.length > 0 ? `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">📌 Обовʼязкові платежі (${mand.upcomingItems.length})</div>
+                <button class="link-btn" id="homeOpenMandBtn">Детальніше →</button>
+              </div>
+              <div class="metrics-grid-3" style="margin-bottom:10px;">
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val text-amber">${fmt(mand.unpaidThisMonthUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Нараховано</span>
+                  <span class="metric-mini-val">${fmt(mand.totalCalculatedUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Сплачено</span>
+                  <span class="metric-mini-val text-green">${fmt(mand.totalPaidUAH)}</span>
+                </div>
+              </div>
+              ${mand.upcomingItems.map(entry => {
+                const p = entry.item;
+                const formulaSub = entry.mode === 'percent'
+                  ? `${entry.value}% від ${entry.sourceLabel} (${fmt(entry.baseIncomeUAH)})`
+                  : (p.note || 'Фіксований платіж');
+                return `
+                  <div class="list-item" data-pay-home-mand="${esc(p.id)}" style="padding:8px 0;">
+                    <div class="cat-ico" style="background:var(--amber-soft); width:36px; height:36px; font-size:17px;">${p.icon || '📌'}</div>
+                    <div class="item-main">
+                      <div class="item-title">${esc(p.name)}</div>
+                      <div class="item-sub">${esc(formulaSub)}</div>
+                    </div>
+                    <div class="item-right">
+                      <div class="item-amount text-amber">${fmt(entry.unpaidNative, entry.displayCurrency)}</div>
+                      <div class="item-date">до сплати</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
 
           ${inst.upcomingItems.length > 0 ? `
             <div class="card">
@@ -2219,6 +2438,11 @@
         if (instBtn) instBtn.onclick = () => { debtFilterTab = 'installment'; window.__goTab('debts'); };
         const subsBtn = document.getElementById('homeOpenSubsBtn');
         if (subsBtn) subsBtn.onclick = () => { debtFilterTab = 'subscription'; window.__goTab('debts'); };
+        const mandBtn = document.getElementById('homeOpenMandBtn');
+        if (mandBtn) mandBtn.onclick = () => { budgetSubTab = 'mandatory'; window.__goTab('budget'); };
+        root.querySelectorAll('[data-pay-home-mand]').forEach(el => {
+          el.onclick = () => openMandatoryPaymentModal(el.dataset.payHomeMand);
+        });
         root.querySelectorAll('[data-pay-home-inst]').forEach(el => {
           el.onclick = () => openDebtPaymentModal(el.dataset.payHomeInst);
         });
@@ -2261,13 +2485,145 @@
         `;
       }
 
-      // VIEW 2: BUDGET
+      // VIEW 2: BUDGET (Plan + Mandatory Payments)
       function renderBudget() {
+        const root = document.getElementById('view-budget');
+        const subSwitchHTML = `
+          <div class="seg-control">
+            <button type="button" class="seg-btn ${budgetSubTab === 'plan' ? 'active' : ''}" data-budget-sub="plan">🎯 План бюджету</button>
+            <button type="button" class="seg-btn ${budgetSubTab === 'mandatory' ? 'active' : ''}" data-budget-sub="mandatory">📌 Обовʼязкові</button>
+          </div>
+        `;
+
+        if (budgetSubTab === 'mandatory') {
+          const mand = getMandatorySummary(selectedMonth);
+          const pctPaid = mand.totalCalculatedUAH > 0 ? Math.min(100, (mand.totalPaidUAH / mand.totalCalculatedUAH) * 100) : 0;
+
+          const html = `
+            ${subSwitchHTML}
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">📌 Обовʼязкові платежі</div>
+                <button class="btn btn-primary btn-sm" id="addMandatoryBtn">+ Додати</button>
+              </div>
+              <div class="metrics-grid-3" style="margin-bottom:10px;">
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Нараховано</span>
+                  <span class="metric-mini-val">${fmt(mand.totalCalculatedUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Сплачено</span>
+                  <span class="metric-mini-val text-green">${fmt(mand.totalPaidUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val ${mand.totalCalculatedUAH - mand.totalPaidUAH > 0.009 ? 'text-amber' : 'text-green'}">${fmt(Math.max(0, mand.totalCalculatedUAH - mand.totalPaidUAH))}</span>
+                </div>
+              </div>
+              <div class="progress-track" style="height:9px; margin-bottom:9px;">
+                <div class="progress-fill" style="width:${pctPaid}%; background:${pctPaid >= 99.9 ? 'var(--accent)' : 'var(--amber)'};"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>💼 Зарплата за ${formatMonthLabel(selectedMonth)}:</span>
+                <b class="${mand.salaryIncomeUAH > 0 ? 'text-green' : ''}">${fmt(mand.salaryIncomeUAH)}</b>
+              </div>
+            </div>
+
+            ${mand.items.length ? mand.items.map(entry => {
+              const p = entry.item;
+              const pct = entry.calcUAH > 0 ? Math.min(100, (entry.paidUAH / entry.calcUAH) * 100) : 0;
+              const modeBadge = entry.mode === 'percent'
+                ? `${entry.value}% від ${entry.sourceLabel}`
+                : 'Фіксована сума';
+              const baseLine = entry.mode === 'percent'
+                ? `База: ${fmt(entry.baseIncomeUAH)} × ${entry.value}%`
+                : (p.note || 'Щомісячний обовʼязковий платіж');
+
+              return `
+                <div class="debt-card">
+                  <div class="debt-header">
+                    <div style="min-width:0;">
+                      <div class="item-title" style="font-size:15.5px;">${p.icon || '📌'} ${esc(p.name)}</div>
+                      <div class="item-sub" style="margin-top:2px;">${esc(modeBadge)}</div>
+                      <div class="item-date" style="margin-top:3px;">${esc(baseLine)}</div>
+                      ${entry.mode === 'percent' && p.note ? `<div class="item-date" style="margin-top:2px;">${esc(p.note)}</div>` : ''}
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                      <div class="item-amount ${entry.isPaid ? 'text-green' : (entry.calcUAH > 0 ? 'text-amber' : '')}" style="font-size:16px;">
+                        ${fmt(entry.calcNative, entry.displayCurrency)}
+                      </div>
+                      <div class="item-date">
+                        ${entry.isPaid
+                          ? '<span class="text-green">Сплачено ✅</span>'
+                          : (entry.paidNative > 0
+                              ? `внесено ${fmt(entry.paidNative, entry.displayCurrency)}`
+                              : (entry.calcUAH > 0 ? 'до сплати' : 'очікує дохід'))}
+                      </div>
+                    </div>
+                  </div>
+                  ${entry.calcUAH > 0 ? `
+                    <div class="progress-track">
+                      <div class="progress-fill" style="width:${pct}%; background:${entry.isPaid ? 'var(--accent)' : 'var(--amber)'};"></div>
+                    </div>
+                  ` : ''}
+                  <div class="debt-actions">
+                    ${entry.unpaidNative > 0.009
+                      ? `<button class="btn btn-blue btn-sm" style="flex:1;" data-pay-mand="${esc(p.id)}">💸 Сплатити ${fmt(entry.unpaidNative, entry.displayCurrency)}</button>`
+                      : (entry.paidNative > 0
+                          ? `<button class="btn btn-subtle btn-sm" style="flex:1;" data-undo-mand="${esc(p.id)}">↩️ Скасувати оплату</button>`
+                          : `<button class="btn btn-subtle btn-sm" style="flex:1;" data-pay-mand="${esc(p.id)}">💸 Внести вручну</button>`)}
+                    <button class="btn btn-subtle btn-sm" data-edit-mand="${esc(p.id)}" title="Редагувати">✏️</button>
+                    <button class="btn btn-danger btn-sm" data-del-mand="${esc(p.id)}" title="Видалити">Видалити</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="card">
+                <div class="empty-state">
+                  <span class="big">📌</span>
+                  Список обовʼязкових платежів порожній.<br>Натисніть <b>«+ Додати»</b>, щоб створити перший!
+                </div>
+              </div>
+            `}
+          `;
+
+          root.innerHTML = html;
+
+          root.querySelectorAll('[data-budget-sub]').forEach(b => {
+            b.onclick = () => { budgetSubTab = b.dataset.budgetSub; renderBudget(); };
+          });
+          document.getElementById('addMandatoryBtn').onclick = () => openMandatoryModal();
+          root.querySelectorAll('[data-pay-mand]').forEach(b => {
+            b.onclick = () => openMandatoryPaymentModal(b.dataset.payMand);
+          });
+          root.querySelectorAll('[data-undo-mand]').forEach(b => {
+            b.onclick = () => undoMandatoryPaymentForMonth(b.dataset.undoMand, selectedMonth);
+          });
+          root.querySelectorAll('[data-edit-mand]').forEach(b => {
+            b.onclick = () => openMandatoryModal(b.dataset.editMand);
+          });
+          root.querySelectorAll('[data-del-mand]').forEach(b => {
+            b.onclick = () => {
+              const target = (state.mandatoryPayments || []).find(x => x.id === b.dataset.delMand);
+              if (!target) return;
+              if (!confirm(`Видалити обовʼязковий платіж «${target.name}»?`)) return;
+              state.mandatoryPayments = state.mandatoryPayments.filter(x => x.id !== target.id);
+              saveState();
+              renderAll();
+              showToast('Обовʼязковий платіж видалено');
+            };
+          });
+          return;
+        }
+
         const ms = getMonthSummary(selectedMonth);
         const expCats = state.categories.filter(c => c.type === 'expense');
         const totalPct = ms.plannedTotal > 0 ? Math.min(100, (ms.expense / ms.plannedTotal) * 100) : 0;
 
         const html = `
+          ${subSwitchHTML}
+
           <div class="card">
             <div class="card-header">
               <div class="card-title">📊 План бюджету</div>
@@ -2339,8 +2695,11 @@
           </div>
         `;
 
-        const root = document.getElementById('view-budget');
         root.innerHTML = html;
+
+        root.querySelectorAll('[data-budget-sub]').forEach(b => {
+          b.onclick = () => { budgetSubTab = b.dataset.budgetSub; renderBudget(); };
+        });
 
         document.getElementById('copyPrevBudgetBtn').onclick = () => {
           const prevM = shiftMonth(selectedMonth, -1);
@@ -2364,6 +2723,301 @@
         root.querySelectorAll('[data-edit-plan]').forEach(btn => {
           btn.onclick = () => openEditBudgetPlanModal(btn.dataset.editPlan);
         });
+      }
+
+      function undoMandatoryPaymentForMonth(mandId, monthKey) {
+        const p = (state.mandatoryPayments || []).find(x => x.id === mandId);
+        if (!p || !Array.isArray(p.history)) return;
+        const monthEntries = p.history.filter(h => (h.monthKey || (h.date ? h.date.slice(0, 7) : '')) === monthKey);
+        if (!monthEntries.length) return;
+        if (!confirm(`Скасувати зафіксовану оплату «${p.name}» за ${formatMonthLabel(monthKey)}?`)) return;
+
+        // Refund synced accounts if accountId was stored
+        monthEntries.forEach(h => {
+          if (h.accountId) {
+            const acc = getAccountById(h.accountId);
+            if (acc) {
+              const cur = h.currency || (p.mode === 'percent' ? 'UAH' : (p.currency || 'UAH'));
+              const val = Number(h.amount) || 0;
+              acc.balance += acc.currency === cur ? val : (toUAH(val, cur) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
+            }
+          }
+        });
+
+        p.history = p.history.filter(h => (h.monthKey || (h.date ? h.date.slice(0, 7) : '')) !== monthKey);
+        saveState();
+        renderAll();
+        showToast('Оплату скасовано');
+      }
+
+      function openMandatoryModal(editId = null) {
+        const existing = editId ? (state.mandatoryPayments || []).find(x => x.id === editId) : null;
+        const icons = ['🏛️','📊','🛡️','📌','🏠','⚡','🚗','💼','📱','🧾','🏥','🎓'];
+        let mode = existing ? (existing.mode === 'percent' ? 'percent' : 'fixed') : 'fixed';
+        let chosenIcon = existing ? (existing.icon || '📌') : '📌';
+        if (!icons.includes(chosenIcon)) icons.unshift(chosenIcon);
+
+        let draftName = existing ? existing.name : '';
+        let draftValue = existing ? existing.value : '';
+        let draftCurrency = existing ? (existing.currency || 'UAH') : 'UAH';
+        let draftSourceCat = existing ? resolveIncomeSourceCategoryId(existing.sourceCategoryId || 'cat_salary') : resolveIncomeSourceCategoryId('cat_salary');
+        let draftNote = existing ? (existing.note || '') : '';
+
+        function captureDraft() {
+          const nEl = document.getElementById('mandName');
+          const vEl = document.getElementById('mandValue');
+          const cEl = document.getElementById('mandCurrency');
+          const sEl = document.getElementById('mandSourceCat');
+          const ntEl = document.getElementById('mandNote');
+          if (nEl) draftName = nEl.value;
+          if (vEl) draftValue = vEl.value;
+          if (cEl) draftCurrency = cEl.value;
+          if (sEl) draftSourceCat = sEl.value;
+          if (ntEl) draftNote = ntEl.value;
+        }
+
+        function renderForm() {
+          const incCats = state.categories.filter(c => c.type === 'income');
+          const isPct = mode === 'percent';
+
+          openModal(existing ? 'Редагувати обовʼязковий платіж' : 'Новий обовʼязковий платіж', `
+            <div class="form-group">
+              <label class="form-label">Назва платежу</label>
+              <input type="text" class="form-input" id="mandName" value="${esc(draftName)}" placeholder="Напр. ЄСВ, Єдиний податок, Оренда">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Спосіб розрахунку</label>
+              <div class="seg-control" style="margin-bottom:0;">
+                <button type="button" class="seg-btn ${!isPct ? 'active' : ''}" data-mand-mode="fixed">₴ Число (сума)</button>
+                <button type="button" class="seg-btn ${isPct ? 'active' : ''}" data-mand-mode="percent">% Відсоток</button>
+              </div>
+            </div>
+
+            ${isPct ? `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Відсоток (%)</label>
+                  <input type="number" step="0.01" inputmode="decimal" class="form-input" id="mandValue" value="${esc(draftValue)}" placeholder="5">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Від категорії надходжень</label>
+                  <select class="form-select" id="mandSourceCat">
+                    ${incCats.map(c => `<option value="${esc(c.id)}" ${c.id === draftSourceCat ? 'selected' : ''}>${c.icon} ${esc(c.name)}</option>`).join('')}
+                    <option value="__all_income__" ${draftSourceCat === '__all_income__' ? 'selected' : ''}>💰 Усі доходи</option>
+                  </select>
+                </div>
+              </div>
+            ` : `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Фіксована сума</label>
+                  <input type="number" step="0.01" inputmode="decimal" class="form-input" id="mandValue" value="${esc(draftValue)}" placeholder="1760">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Валюта</label>
+                  <select class="form-select" id="mandCurrency">
+                    ${Object.keys(CURRENCIES).map(c => `<option value="${c}" ${c === draftCurrency ? 'selected' : ''}>${c} (${CURRENCIES[c].symbol})</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+            `}
+
+            <div class="metric-mini" style="margin-bottom:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="metric-mini-lbl" style="margin:0;" id="mandPreviewLbl">Сума за ${formatMonthLabel(selectedMonth)}</span>
+              <span class="metric-mini-val text-amber" id="mandPreviewVal">0 ₴</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Іконка</label>
+              <div style="display:flex; flex-wrap:wrap; gap:7px;" id="mandIconPicker">
+                ${icons.map(e => `<button type="button" class="icon-btn" data-mico="${e}" style="${e === chosenIcon ? 'border-color:var(--accent); background:var(--accent-soft);' : ''}">${e}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Коментар (необовʼязково)</label>
+              <input type="text" class="form-input" id="mandNote" value="${esc(draftNote)}" placeholder="Напр. Сплата до 20-го числа">
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              ${existing ? '<button type="button" class="btn btn-danger" id="delMandModalBtn">Видалити</button>' : ''}
+              <button type="button" class="btn btn-primary" style="flex:1;" id="saveMandBtn">${existing ? 'Зберегти зміни' : 'Додати платіж'}</button>
+            </div>
+          `);
+
+          function updatePreview() {
+            const val = Math.max(0, Number(document.getElementById('mandValue').value) || 0);
+            const lbl = document.getElementById('mandPreviewLbl');
+            const out = document.getElementById('mandPreviewVal');
+            if (isPct) {
+              const srcId = document.getElementById('mandSourceCat').value;
+              const base = getMandatorySourceIncomeUAH(srcId, selectedMonth);
+              const calc = Math.round((base * (val / 100)) * 100) / 100;
+              lbl.textContent = `${val}% від ${fmt(base)} (${formatMonthLabel(selectedMonth)})`;
+              out.textContent = fmt(calc, 'UAH');
+            } else {
+              const cur = document.getElementById('mandCurrency').value;
+              lbl.textContent = `Сума за ${formatMonthLabel(selectedMonth)}`;
+              out.textContent = fmt(val, cur) + (cur !== 'UAH' ? ` (≈ ${fmt(toUAH(val, cur))})` : '');
+            }
+          }
+
+          document.getElementById('mandValue').oninput = updatePreview;
+          if (isPct) document.getElementById('mandSourceCat').onchange = updatePreview;
+          else document.getElementById('mandCurrency').onchange = updatePreview;
+          updatePreview();
+
+          document.querySelectorAll('[data-mand-mode]').forEach(b => {
+            b.onclick = () => {
+              captureDraft();
+              const nextMode = b.dataset.mandMode;
+              if (nextMode !== mode) {
+                mode = nextMode;
+                // Clear mismatched number when switching between fixed UAH and percent if user didn't edit existing opposite mode
+                if (!existing) draftValue = '';
+                renderForm();
+              }
+            };
+          });
+
+          document.querySelectorAll('#mandIconPicker button').forEach(b => {
+            b.onclick = () => {
+              chosenIcon = b.dataset.mico;
+              document.querySelectorAll('#mandIconPicker button').forEach(x => {
+                x.style.borderColor = x === b ? 'var(--accent)' : 'var(--border)';
+                x.style.background = x === b ? 'var(--accent-soft)' : 'var(--bg-card)';
+              });
+            };
+          });
+
+          document.getElementById('saveMandBtn').onclick = () => {
+            captureDraft();
+            const name = String(draftName || '').trim();
+            const val = Number(draftValue);
+            if (!name) { showToast('Введіть назву платежу'); return; }
+            if (isNaN(val) || val < 0) { showToast('Введіть коректне значення'); return; }
+
+            const payload = {
+              id: existing ? existing.id : uid('mand'),
+              name,
+              icon: chosenIcon,
+              mode,
+              value: val,
+              currency: mode === 'percent' ? 'UAH' : draftCurrency,
+              sourceCategoryId: draftSourceCat || 'cat_salary',
+              note: String(draftNote || '').trim(),
+              history: existing && Array.isArray(existing.history) ? existing.history : []
+            };
+
+            if (!Array.isArray(state.mandatoryPayments)) state.mandatoryPayments = [];
+            if (existing) {
+              const idx = state.mandatoryPayments.findIndex(x => x.id === existing.id);
+              state.mandatoryPayments[idx] = payload;
+            } else {
+              state.mandatoryPayments.push(payload);
+            }
+
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'Обовʼязковий платіж оновлено' : 'Обовʼязковий платіж додано');
+          };
+
+          const delBtn = document.getElementById('delMandModalBtn');
+          if (delBtn) {
+            delBtn.onclick = () => {
+              if (!confirm(`Видалити обовʼязковий платіж «${existing.name}»?`)) return;
+              state.mandatoryPayments = state.mandatoryPayments.filter(x => x.id !== existing.id);
+              saveState();
+              closeModal();
+              renderAll();
+              showToast('Обовʼязковий платіж видалено');
+            };
+          }
+        }
+
+        renderForm();
+      }
+
+      function openMandatoryPaymentModal(mandId) {
+        const mand = getMandatorySummary(selectedMonth);
+        const entry = mand.items.find(x => x.item.id === mandId);
+        if (!entry) return;
+        const p = entry.item;
+        const defaultAmt = entry.unpaidNative > 0 ? entry.unpaidNative : entry.calcNative;
+
+        openModal(`Сплатити: ${p.icon || '📌'} ${p.name}`, `
+          <div class="metrics-grid-3" style="grid-template-columns:1fr 1fr; margin-bottom:12px;">
+            <div class="metric-mini">
+              <span class="metric-mini-lbl">Нараховано (${formatShortMonth(selectedMonth)})</span>
+              <span class="metric-mini-val">${fmt(entry.calcNative, entry.displayCurrency)}</span>
+            </div>
+            <div class="metric-mini">
+              <span class="metric-mini-lbl">Залишилось</span>
+              <span class="metric-mini-val text-amber">${fmt(entry.unpaidNative, entry.displayCurrency)}</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Сума оплати (${entry.displayCurrency})</label>
+            <input type="number" step="0.01" inputmode="decimal" class="form-input amount-input" id="payMandAmt" value="${defaultAmt || ''}" placeholder="0">
+          </div>
+          ${state.accounts.length ? `
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="payMandSyncAcc" checked>
+                <span>Списати з балансу рахунку</span>
+              </label>
+            </div>
+            <div class="form-group" id="payMandAccWrap">
+              <label class="form-label">Рахунок</label>
+              <select class="form-select" id="payMandAccId">
+                ${state.accounts.map(a => {
+                  const extra = a.type === 'credit'
+                    ? ` (Доступно: ${fmt(getCreditStats(a).available, a.currency)})`
+                    : ` (${fmt(a.balance, a.currency)})`;
+                  return `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)}${extra}</option>`;
+                }).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <button class="btn btn-primary btn-block" id="confirmPayMandBtn">Підтвердити оплату</button>
+        `);
+
+        const chk = document.getElementById('payMandSyncAcc');
+        if (chk) chk.onchange = () => { document.getElementById('payMandAccWrap').style.display = chk.checked ? 'block' : 'none'; };
+
+        document.getElementById('confirmPayMandBtn').onclick = () => {
+          const val = Number(document.getElementById('payMandAmt').value);
+          if (!val || val <= 0) { showToast('Введіть коректну суму'); return; }
+
+          let syncedAccId = null;
+          if (chk && chk.checked) {
+            const acc = getAccountById(document.getElementById('payMandAccId').value);
+            if (acc) {
+              syncedAccId = acc.id;
+              const delta = -val;
+              acc.balance += acc.currency === entry.displayCurrency
+                ? delta
+                : (toUAH(delta, entry.displayCurrency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
+            }
+          }
+
+          if (!Array.isArray(p.history)) p.history = [];
+          p.history.push({
+            date: todayISO(),
+            monthKey: selectedMonth,
+            amount: val,
+            currency: entry.displayCurrency,
+            accountId: syncedAccId,
+            note: 'Оплата обовʼязкового платежу'
+          });
+
+          saveState();
+          closeModal();
+          renderAll();
+          showToast(`Оплату «${p.name}» зафіксовано!`);
+        };
       }
 
       function openEditBudgetPlanModal(catId) {
