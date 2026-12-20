@@ -610,6 +610,17 @@
       color: var(--text);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
     }
+    .seg-control.seg-scroll {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .seg-control.seg-scroll::-webkit-scrollbar { display: none; }
+    .seg-control.seg-scroll .seg-btn {
+      flex: 1 0 auto;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
 
     /* Analytics KPI Grid */
     .kpi-grid {
@@ -1322,6 +1333,135 @@
         renderAll();
       }
 
+      function addMonthsToISO(iso, monthsToAdd, preferredDay = null) {
+        const base = iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : todayISO();
+        const [y, m, d] = base.split('-').map(Number);
+        const targetDay = preferredDay || d;
+        const nextMonthFirst = new Date(y, (m - 1) + monthsToAdd, 1);
+        const ny = nextMonthFirst.getFullYear();
+        const nm = nextMonthFirst.getMonth() + 1;
+        const maxDay = new Date(ny, nm, 0).getDate();
+        const finalDay = Math.min(targetDay, maxDay);
+        return ny + '-' + String(nm).padStart(2, '0') + '-' + String(finalDay).padStart(2, '0');
+      }
+
+      function getInstallmentPaidInMonth(debt, monthKey) {
+        if (!debt || !Array.isArray(debt.history)) return 0;
+        return debt.history.reduce((sum, h) => {
+          if (h && h.date && h.date.startsWith(monthKey)) return sum + (Number(h.amount) || 0);
+          return sum;
+        }, 0);
+      }
+
+      function getInstallmentsSummary(monthKey) {
+        const items = [];
+        let activeCount = 0;
+        let monthlyTotalUAH = 0;
+        let unpaidThisMonthUAH = 0;
+        let paidThisMonthUAH = 0;
+        let totalRemainingUAH = 0;
+
+        (state.debts || []).forEach(d => {
+          if (d.type !== 'installment') return;
+          const rem = Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
+          if (rem <= 0) return;
+
+          activeCount++;
+          const monthly = Number(d.monthlyPayment) > 0 ? Number(d.monthlyPayment) : rem;
+          const paidInMonth = getInstallmentPaidInMonth(d, monthKey);
+          const monthlyForCalc = Math.min(rem + paidInMonth, monthly);
+          const unpaidInMonth = Math.max(0, Math.min(rem, monthly - paidInMonth));
+          const remPaymentsCount = monthly > 0 ? Math.ceil(rem / monthly) : 1;
+
+          monthlyTotalUAH += toUAH(Math.min(rem, monthly), d.currency);
+          unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
+          paidThisMonthUAH += toUAH(paidInMonth, d.currency);
+          totalRemainingUAH += toUAH(rem, d.currency);
+
+          items.push({
+            debt: d,
+            rem,
+            monthly,
+            paidInMonth,
+            unpaidInMonth,
+            monthlyForCalc,
+            remPaymentsCount,
+            isPaidThisMonth: unpaidInMonth <= 0.009
+          });
+        });
+
+        items.sort((a, b) => {
+          if (a.isPaidThisMonth !== b.isPaidThisMonth) return a.isPaidThisMonth ? 1 : -1;
+          return (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99');
+        });
+
+        return { activeCount, monthlyTotalUAH, unpaidThisMonthUAH, paidThisMonthUAH, totalRemainingUAH, items };
+      }
+
+      function getSubscriptionsSummary(monthKey) {
+        const items = [];
+        let activeCount = 0;
+        let monthlyEquivalentUAH = 0;
+        let dueThisMonthUAH = 0;
+        let unpaidThisMonthUAH = 0;
+        let paidThisMonthUAH = 0;
+
+        (state.debts || []).forEach(d => {
+          if (d.type !== 'subscription' || d.active === false) return;
+          const price = Number(d.amount) || 0;
+          if (price <= 0) return;
+
+          activeCount++;
+          const cycle = d.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+          const priceUAH = toUAH(price, d.currency);
+          const monthlyEqUAH = cycle === 'yearly' ? (priceUAH / 12) : priceUAH;
+          monthlyEquivalentUAH += monthlyEqUAH;
+
+          const paidInMonth = getInstallmentPaidInMonth(d, monthKey);
+          const nextDate = d.nextPaymentDate || '';
+          const isOverdueFromEarlier = nextDate && nextDate < (monthKey + '-01');
+          const isDueInMonth = cycle === 'monthly'
+            ? true
+            : Boolean((nextDate && nextDate.startsWith(monthKey)) || paidInMonth > 0 || isOverdueFromEarlier);
+
+          const dueInMonth = isDueInMonth ? price : 0;
+          const unpaidInMonth = isDueInMonth ? Math.max(0, price - paidInMonth) : 0;
+          const isPaidThisMonth = isDueInMonth && unpaidInMonth <= 0.009;
+
+          dueThisMonthUAH += toUAH(dueInMonth, d.currency);
+          unpaidThisMonthUAH += toUAH(unpaidInMonth, d.currency);
+          paidThisMonthUAH += toUAH(paidInMonth, d.currency);
+
+          items.push({
+            debt: d,
+            price,
+            cycle,
+            paidInMonth,
+            dueInMonth,
+            unpaidInMonth,
+            isDueInMonth,
+            isPaidThisMonth
+          });
+        });
+
+        items.sort((a, b) => {
+          const rankA = a.isDueInMonth ? (a.isPaidThisMonth ? 1 : 0) : 2;
+          const rankB = b.isDueInMonth ? (b.isPaidThisMonth ? 1 : 0) : 2;
+          if (rankA !== rankB) return rankA - rankB;
+          return (a.debt.nextPaymentDate || '9999-99-99').localeCompare(b.debt.nextPaymentDate || '9999-99-99');
+        });
+
+        return {
+          activeCount,
+          monthlyEquivalentUAH,
+          yearlyTotalUAH: monthlyEquivalentUAH * 12,
+          dueThisMonthUAH,
+          unpaidThisMonthUAH,
+          paidThisMonthUAH,
+          items
+        };
+      }
+
       // Demo Data Generator (6 months ending in current month)
       function buildDemoState() {
         const curM = getCurrentMonthKey();
@@ -1418,6 +1558,44 @@
             dueDate: shiftMonth(curM, 1) + '-01',
             note: 'Спільна покупка подарунка',
             history: []
+          },
+          {
+            id: 'debt_inst_1',
+            type: 'installment',
+            person: 'Кавомашина DeLonghi',
+            amount: 18000,
+            paid: 6000,
+            monthlyPayment: 3000,
+            paymentDay: 25,
+            nextPaymentDate: curM + '-25',
+            currency: 'UAH',
+            date: shiftMonth(curM, -2) + '-25',
+            dueDate: shiftMonth(curM, 4) + '-25',
+            note: 'Monobank • 6 платежів',
+            history: [
+              { date: shiftMonth(curM, -2) + '-25', amount: 3000, note: 'Щомісячний платіж' },
+              { date: shiftMonth(curM, -1) + '-25', amount: 3000, note: 'Щомісячний платіж' }
+            ]
+          },
+          {
+            id: 'debt_sub_1',
+            type: 'subscription',
+            person: 'YouTube Premium',
+            amount: 149,
+            paid: 298,
+            monthlyPayment: 149,
+            billingCycle: 'monthly',
+            paymentDay: 18,
+            nextPaymentDate: curM + '-18',
+            active: true,
+            currency: 'UAH',
+            date: shiftMonth(curM, -2) + '-18',
+            dueDate: '',
+            note: 'Monobank Чорна • Сімейний план',
+            history: [
+              { date: shiftMonth(curM, -2) + '-18', amount: 149, note: 'Оплата підписки' },
+              { date: shiftMonth(curM, -1) + '-18', amount: 149, note: 'Оплата підписки' }
+            ]
           }
         ];
 
@@ -1488,6 +1666,11 @@
               ...d,
               amount: Number(d.amount) || 0,
               paid: Number(d.paid) || 0,
+              monthlyPayment: Number(d.monthlyPayment) || 0,
+              billingCycle: d.billingCycle === 'yearly' ? 'yearly' : 'monthly',
+              active: d.active !== false,
+              paymentDay: Number(d.paymentDay) || (d.nextPaymentDate && /^\d{4}-\d{2}-\d{2}$/.test(d.nextPaymentDate) ? Number(d.nextPaymentDate.slice(8, 10)) : 1),
+              nextPaymentDate: d.nextPaymentDate || d.dueDate || '',
               currency: CURRENCIES[d.currency] ? d.currency : 'UAH',
               history: Array.isArray(d.history) ? d.history : []
             })) : []
@@ -1663,7 +1846,14 @@
       function renderHome() {
         const g = getGlobalBalancesUAH();
         const ms = getMonthSummary(selectedMonth);
-        const freeAbovePlan = g.totalNet - ms.remainingPlannedObligations;
+        const inst = getInstallmentsSummary(selectedMonth);
+        const subs = getSubscriptionsSummary(selectedMonth);
+        const mandatoryUnpaidUAH = inst.unpaidThisMonthUAH + subs.unpaidThisMonthUAH;
+        const freeAbovePlan = g.totalNet - ms.remainingPlannedObligations - mandatoryUnpaidUAH;
+        const effectiveRemainingPlan = ms.plannedTotal > 0
+          ? (ms.remainingPlan - mandatoryUnpaidUAH)
+          : (g.totalNet - mandatoryUnpaidUAH);
+        const effectiveSafePerDay = effectiveRemainingPlan > 0 ? effectiveRemainingPlan / ms.daysLeft : 0;
 
         const topBudgetCats = state.categories
           .filter(c => c.type === 'expense')
@@ -1737,19 +1927,122 @@
             </div>
             <div class="metrics-grid-3">
               <div class="metric-mini">
-                <span class="metric-mini-lbl">Залишок за планом</span>
-                <span class="metric-mini-val ${ms.remainingPlan >= 0 ? 'text-green' : 'text-red'}">${fmt(ms.remainingPlan)}</span>
+                <span class="metric-mini-lbl">${ms.plannedTotal > 0 ? 'Залишок за планом' : 'Доступно зараз'}</span>
+                <span class="metric-mini-val ${effectiveRemainingPlan >= 0 ? 'text-green' : 'text-red'}">${fmt(effectiveRemainingPlan)}</span>
               </div>
               <div class="metric-mini">
-                <span class="metric-mini-lbl">Вільні понад план</span>
+                <span class="metric-mini-lbl">Вільні кошти</span>
                 <span class="metric-mini-val ${freeAbovePlan >= 0 ? 'text-blue' : 'text-red'}">${fmt(freeAbovePlan)}</span>
               </div>
               <div class="metric-mini">
                 <span class="metric-mini-lbl">Безпечно / день</span>
-                <span class="metric-mini-val">${fmt(ms.safePerDay)}</span>
+                <span class="metric-mini-val">${fmt(effectiveSafePerDay)}</span>
               </div>
             </div>
+            ${inst.activeCount > 0 ? `
+              <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>🛍️ Оплата частинами (до сплати)</span>
+                <b class="${inst.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${inst.unpaidThisMonthUAH > 0 ? '−' + fmt(inst.unpaidThisMonthUAH) : 'Сплачено ✅'}</b>
+              </div>
+            ` : ''}
+            ${subs.activeCount > 0 ? `
+              <div style="margin-top:${inst.activeCount > 0 ? '6px' : '9px'}; ${inst.activeCount > 0 ? '' : 'padding-top:8px; border-top:1px solid var(--border);'} display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>🔄 Підписки (до сплати)</span>
+                <b class="${subs.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${subs.unpaidThisMonthUAH > 0 ? '−' + fmt(subs.unpaidThisMonthUAH) : 'Сплачено ✅'}</b>
+              </div>
+            ` : ''}
           </div>
+
+          ${inst.activeCount > 0 ? `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">🛍️ Оплата частинами (${inst.activeCount})</div>
+                <button class="link-btn" id="homeOpenInstBtn">Детальніше →</button>
+              </div>
+              <div class="metrics-grid-3" style="margin-bottom:10px;">
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Платіж / міс.</span>
+                  <span class="metric-mini-val">${fmt(inst.monthlyTotalUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val ${inst.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${inst.unpaidThisMonthUAH > 0 ? fmt(inst.unpaidThisMonthUAH) : '0 ₴ ✅'}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Залишок</span>
+                  <span class="metric-mini-val text-red">${fmt(inst.totalRemainingUAH)}</span>
+                </div>
+              </div>
+              ${inst.items.slice(0, 4).map(item => {
+                const d = item.debt;
+                const isOverdue = !item.isPaidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+                return `
+                  <div class="list-item" data-pay-home-inst="${esc(d.id)}" style="padding:8px 0;">
+                    <div class="cat-ico" style="background:var(--purple-soft); width:36px; height:36px; font-size:17px;">🛍️</div>
+                    <div class="item-main">
+                      <div class="item-title">${esc(d.person)}</div>
+                      <div class="item-sub">
+                        ${item.isPaidThisMonth
+                          ? '<span class="text-green">Сплачено в цьому міс. ✅</span>'
+                          : `${d.nextPaymentDate ? (isOverdue ? '<span class="text-red">Прострочено: ' + formatDateUA(d.nextPaymentDate) + '</span>' : 'Дата: ' + formatDateUA(d.nextPaymentDate)) : d.paymentDay + '-го числа'}`}
+                        • зал. ${fmt(item.rem, d.currency)}
+                      </div>
+                    </div>
+                    <div class="item-right">
+                      <div class="item-amount ${item.isPaidThisMonth ? 'text-green' : 'text-amber'}">${fmt(item.isPaidThisMonth ? item.monthly : item.unpaidInMonth, d.currency)}</div>
+                      <div class="item-date">${item.isPaidThisMonth ? 'внесено' : 'до сплати'}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${subs.activeCount > 0 ? `
+            <div class="card">
+              <div class="card-header" style="margin-bottom:8px;">
+                <div class="card-title">🔄 Платні підписки (${subs.activeCount})</div>
+                <button class="link-btn" id="homeOpenSubsBtn">Детальніше →</button>
+              </div>
+              <div class="metrics-grid-3" style="margin-bottom:10px;">
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Всього / міс.</span>
+                  <span class="metric-mini-val">${fmt(subs.monthlyEquivalentUAH)}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">До сплати</span>
+                  <span class="metric-mini-val ${subs.unpaidThisMonthUAH > 0 ? 'text-amber' : 'text-green'}">${subs.unpaidThisMonthUAH > 0 ? fmt(subs.unpaidThisMonthUAH) : '0 ₴ ✅'}</span>
+                </div>
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">На рік</span>
+                  <span class="metric-mini-val text-blue">${fmt(subs.yearlyTotalUAH)}</span>
+                </div>
+              </div>
+              ${subs.items.slice(0, 4).map(item => {
+                const d = item.debt;
+                const isOverdue = item.isDueInMonth && !item.isPaidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+                const cycleLbl = item.cycle === 'yearly' ? 'щороку' : 'щомісяця';
+                return `
+                  <div class="list-item" data-pay-home-inst="${esc(d.id)}" style="padding:8px 0;">
+                    <div class="cat-ico" style="background:var(--blue-soft); width:36px; height:36px; font-size:17px;">🔄</div>
+                    <div class="item-main">
+                      <div class="item-title">${esc(d.person)}</div>
+                      <div class="item-sub">
+                        ${item.isPaidThisMonth
+                          ? '<span class="text-green">Сплачено в цьому міс. ✅</span>'
+                          : `${d.nextPaymentDate ? (isOverdue ? '<span class="text-red">Прострочено: ' + formatDateUA(d.nextPaymentDate) + '</span>' : 'Списання: ' + formatDateUA(d.nextPaymentDate)) : d.paymentDay + '-го числа'}`}
+                        • ${cycleLbl}
+                      </div>
+                    </div>
+                    <div class="item-right">
+                      <div class="item-amount ${item.isPaidThisMonth ? 'text-green' : (item.isDueInMonth ? 'text-amber' : '')}">${fmt(item.price, d.currency)}</div>
+                      <div class="item-date">${item.isPaidThisMonth ? 'сплачено' : (item.isDueInMonth ? 'до сплати' : 'річна')}</div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
 
           ${g.creditCardsCount > 0 ? `
             <div class="card">
@@ -1841,6 +2134,13 @@
         if (ordAccBtn) ordAccBtn.onclick = () => openReorderAccountsModal();
         const addBtn = document.getElementById('homeAddAccBtn');
         if (addBtn) addBtn.onclick = () => openAccountModal();
+        const instBtn = document.getElementById('homeOpenInstBtn');
+        if (instBtn) instBtn.onclick = () => { debtFilterTab = 'installment'; window.__goTab('debts'); };
+        const subsBtn = document.getElementById('homeOpenSubsBtn');
+        if (subsBtn) subsBtn.onclick = () => { debtFilterTab = 'subscription'; window.__goTab('debts'); };
+        root.querySelectorAll('[data-pay-home-inst]').forEach(el => {
+          el.onclick = () => openDebtPaymentModal(el.dataset.payHomeInst);
+        });
         const allLink = document.getElementById('homeAllTxLink');
         if (allLink) allLink.onclick = () => openAllTransactionsModal();
       }
@@ -2465,15 +2765,24 @@
       function renderDebts() {
         let lentTotal = 0, borrowedTotal = 0;
         state.debts.forEach(d => {
-          const rem = Math.max(0, d.amount - d.paid);
+          const rem = Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
           if (rem > 0) {
             if (d.type === 'lent') lentTotal += toUAH(rem, d.currency);
-            else borrowedTotal += toUAH(rem, d.currency);
+            else if (d.type === 'borrowed') borrowedTotal += toUAH(rem, d.currency);
           }
         });
 
+        const curMk = getCurrentMonthKey();
+        const instSummary = getInstallmentsSummary(curMk);
+        const subsSummary = getSubscriptionsSummary(curMk);
+
         const filtered = state.debts.filter(d => {
-          const isSettled = d.paid >= d.amount;
+          if (d.type === 'subscription') {
+            const isPaused = d.active === false;
+            if (debtFilterTab === 'settled') return isPaused;
+            return !isPaused && debtFilterTab === 'subscription';
+          }
+          const isSettled = (Number(d.paid) || 0) >= (Number(d.amount) || 0);
           if (debtFilterTab === 'settled') return isSettled;
           return !isSettled && d.type === debtFilterTab;
         });
@@ -2494,22 +2803,154 @@
                 <span class="metric-mini-val text-red">${fmt(borrowedTotal)}</span>
               </div>
               <div class="metric-mini">
-                <span class="metric-mini-lbl">Сальдо</span>
-                <span class="metric-mini-val ${lentTotal - borrowedTotal >= 0 ? 'text-blue' : 'text-red'}">${fmt(lentTotal - borrowedTotal, 'UAH', true)}</span>
+                <span class="metric-mini-lbl">Частинами</span>
+                <span class="metric-mini-val text-amber">${fmt(instSummary.totalRemainingUAH)}</span>
               </div>
             </div>
+            ${instSummary.activeCount > 0 ? `
+              <div style="margin-top:9px; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>🛍️ Щомісячні платежі частинами (${instSummary.activeCount})</span>
+                <b>${fmt(instSummary.monthlyTotalUAH)} / міс.</b>
+              </div>
+            ` : ''}
+            ${subsSummary.activeCount > 0 ? `
+              <div style="margin-top:${instSummary.activeCount > 0 ? '6px' : '9px'}; ${instSummary.activeCount > 0 ? '' : 'padding-top:8px; border-top:1px solid var(--border);'} display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--text-secondary);">
+                <span>🔄 Платні підписки (${subsSummary.activeCount})</span>
+                <b>${fmt(subsSummary.monthlyEquivalentUAH)} / міс.</b>
+              </div>
+            ` : ''}
           </div>
 
-          <div class="seg-control">
+          <div class="seg-control seg-scroll">
             <button class="seg-btn ${debtFilterTab === 'lent' ? 'active' : ''}" data-debt-tab="lent">Мені винні</button>
             <button class="seg-btn ${debtFilterTab === 'borrowed' ? 'active' : ''}" data-debt-tab="borrowed">Я винен</button>
+            <button class="seg-btn ${debtFilterTab === 'installment' ? 'active' : ''}" data-debt-tab="installment">Частинами</button>
+            <button class="seg-btn ${debtFilterTab === 'subscription' ? 'active' : ''}" data-debt-tab="subscription">Підписки</button>
             <button class="seg-btn ${debtFilterTab === 'settled' ? 'active' : ''}" data-debt-tab="settled">Погашені</button>
           </div>
 
           ${filtered.length ? filtered.map(d => {
-            const rem = Math.max(0, d.amount - d.paid);
+            if (d.type === 'subscription') {
+              const price = Number(d.amount) || 0;
+              const cycle = d.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+              const isPaused = d.active === false;
+              const paidInCur = getInstallmentPaidInMonth(d, curMk);
+              const isDueInCur = cycle === 'monthly'
+                ? true
+                : Boolean((d.nextPaymentDate && d.nextPaymentDate.startsWith(curMk)) || paidInCur > 0 || (d.nextPaymentDate && d.nextPaymentDate < curMk + '-01'));
+              const paidThisMonth = !isPaused && isDueInCur && (price - paidInCur) <= 0.009;
+              const isOverdue = !isPaused && isDueInCur && !paidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+              const payDay = d.paymentDay || (d.nextPaymentDate ? Number(d.nextPaymentDate.slice(8, 10)) : '');
+              const uahHint = d.currency !== 'UAH' ? `≈ ${fmt(toUAH(price, d.currency))}` : (cycle === 'yearly' ? `≈ ${fmt(toUAH(price / 12, d.currency))}/міс.` : '');
+
+              return `
+                <div class="debt-card">
+                  <div class="debt-header">
+                    <div style="min-width:0;">
+                      <div class="item-title" style="font-size:15.5px;">🔄 ${esc(d.person)}</div>
+                      <div class="item-sub" style="margin-top:2px;">
+                        ${cycle === 'yearly' ? 'Щороку' : 'Щомісяця'}${payDay ? ` • ${payDay}-го числа` : ''}
+                      </div>
+                      ${!isPaused ? `
+                        <div class="item-date" style="margin-top:3px;">
+                          ${paidThisMonth
+                            ? '<span class="text-green">Сплачено в цьому місяці ✅</span>'
+                            : (d.nextPaymentDate
+                                ? (isOverdue
+                                    ? `<span class="text-red">Прострочено: ${formatDateUA(d.nextPaymentDate)}</span>`
+                                    : `Наступне списання: <b>${formatDateUA(d.nextPaymentDate)}</b>`)
+                                : '')}
+                        </div>
+                      ` : `
+                        <div class="item-date" style="margin-top:3px;">Підписку призупинено / скасовано</div>
+                      `}
+                      ${d.note ? `<div class="item-date" style="margin-top:2px;">${esc(d.note)}</div>` : ''}
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                      <div class="item-amount ${isPaused ? '' : (paidThisMonth ? 'text-green' : 'text-blue')}" style="font-size:16px;">
+                        ${fmt(price, d.currency)}<span style="font-size:11px; font-weight:500; color:var(--text-secondary);">/${cycle === 'yearly' ? 'рік' : 'міс.'}</span>
+                      </div>
+                      ${uahHint ? `<div class="item-date">${uahHint}</div>` : ''}
+                    </div>
+                  </div>
+                  ${d.history && d.history.length ? `
+                    <div style="margin-top:6px; font-size:11.5px; color:var(--text-secondary);">
+                      Останнє списання: ${formatDateUA(d.history[d.history.length - 1].date)} • усього: ${fmt(d.paid || 0, d.currency)}
+                    </div>
+                  ` : ''}
+                  <div class="debt-actions">
+                    ${!isPaused
+                      ? `<button class="btn btn-blue btn-sm" style="flex:1;" data-pay-debt="${esc(d.id)}">💸 Сплатити ${fmt(price, d.currency)}</button>
+                         <button class="btn btn-subtle btn-sm" data-toggle-sub="${esc(d.id)}" title="Призупинити / скасувати">⏸️</button>`
+                      : `<button class="btn btn-primary btn-sm" style="flex:1;" data-toggle-sub="${esc(d.id)}">▶️ Відновити</button>`}
+                    <button class="btn btn-subtle btn-sm" data-edit-debt="${esc(d.id)}" title="Редагувати">✏️</button>
+                    <button class="btn btn-danger btn-sm" data-del-debt="${esc(d.id)}">Видалити</button>
+                  </div>
+                </div>
+              `;
+            }
+
+            const rem = Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
             const pct = d.amount > 0 ? Math.min(100, (d.paid / d.amount) * 100) : 100;
             const isSettled = rem <= 0;
+            const isInst = d.type === 'installment';
+
+            if (isInst) {
+              const monthly = Number(d.monthlyPayment) > 0 ? Number(d.monthlyPayment) : rem;
+              const paidInCur = getInstallmentPaidInMonth(d, curMk);
+              const unpaidInCur = Math.max(0, Math.min(rem, monthly - paidInCur));
+              const paidThisMonth = !isSettled && unpaidInCur <= 0.009;
+              const remCount = monthly > 0 ? Math.ceil(rem / monthly) : 1;
+              const payDay = d.paymentDay || (d.nextPaymentDate ? Number(d.nextPaymentDate.slice(8, 10)) : '');
+              const isOverdue = !isSettled && !paidThisMonth && d.nextPaymentDate && d.nextPaymentDate < todayISO();
+              const nextBtnAmt = Math.min(rem, unpaidInCur > 0 ? unpaidInCur : monthly);
+
+              return `
+                <div class="debt-card">
+                  <div class="debt-header">
+                    <div style="min-width:0;">
+                      <div class="item-title" style="font-size:15.5px;">🛍️ ${esc(d.person)}</div>
+                      <div class="item-sub" style="margin-top:2px;">
+                        Платіж: <b>${fmt(monthly, d.currency)}/міс.</b>${payDay ? ` • ${payDay}-го числа` : ''}
+                      </div>
+                      ${!isSettled ? `
+                        <div class="item-date" style="margin-top:3px;">
+                          ${paidThisMonth
+                            ? '<span class="text-green">Сплачено в цьому місяці ✅</span>'
+                            : (d.nextPaymentDate
+                                ? (isOverdue
+                                    ? `<span class="text-red">Прострочено: ${formatDateUA(d.nextPaymentDate)}</span>`
+                                    : `Наступний платіж: <b>${formatDateUA(d.nextPaymentDate)}</b>`)
+                                : '')}
+                          ${!isSettled ? ` • ще ~${remCount} плат.` : ''}
+                        </div>
+                      ` : ''}
+                      ${d.note ? `<div class="item-date" style="margin-top:2px;">${esc(d.note)}</div>` : ''}
+                    </div>
+                    <div style="text-align:right; flex-shrink:0;">
+                      <div class="item-amount ${isSettled ? 'text-green' : 'text-amber'}" style="font-size:16px;">
+                        ${isSettled ? 'Погашено ✅' : fmt(rem, d.currency)}
+                      </div>
+                      <div class="item-date">з ${fmt(d.amount, d.currency)}</div>
+                    </div>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill" style="width:${pct}%; background:${isSettled ? 'var(--accent)' : 'var(--purple)'};"></div>
+                  </div>
+                  ${d.history && d.history.length ? `
+                    <div style="margin-top:8px; font-size:11.5px; color:var(--text-secondary);">
+                      Останній платіж: ${formatDateUA(d.history[d.history.length - 1].date)} (${fmt(d.history[d.history.length - 1].amount, d.currency)})
+                    </div>
+                  ` : ''}
+                  <div class="debt-actions">
+                    ${!isSettled ? `<button class="btn btn-blue btn-sm" style="flex:1;" data-pay-debt="${esc(d.id)}">💸 Сплатити ${fmt(nextBtnAmt, d.currency)}</button>` : ''}
+                    <button class="btn btn-subtle btn-sm" data-edit-debt="${esc(d.id)}" title="Редагувати">✏️</button>
+                    <button class="btn btn-danger btn-sm" data-del-debt="${esc(d.id)}">Видалити</button>
+                  </div>
+                </div>
+              `;
+            }
+
             return `
               <div class="debt-card">
                 <div class="debt-header">
@@ -2535,6 +2976,7 @@
                 ` : ''}
                 <div class="debt-actions">
                   ${!isSettled ? `<button class="btn btn-blue btn-sm" style="flex:1;" data-pay-debt="${esc(d.id)}">💸 Внести платіж</button>` : ''}
+                  <button class="btn btn-subtle btn-sm" data-edit-debt="${esc(d.id)}" title="Редагувати">✏️</button>
                   <button class="btn btn-danger btn-sm" data-del-debt="${esc(d.id)}">Видалити</button>
                 </div>
               </div>
@@ -2545,19 +2987,35 @@
         const root = document.getElementById('view-debts');
         root.innerHTML = html;
 
-        document.getElementById('addDebtBtn').onclick = () => openDebtModal();
+        document.getElementById('addDebtBtn').onclick = () => {
+          const defType = (debtFilterTab === 'borrowed' || debtFilterTab === 'installment' || debtFilterTab === 'subscription') ? debtFilterTab : 'lent';
+          openDebtModal(null, defType);
+        };
         root.querySelectorAll('[data-debt-tab]').forEach(b => {
           b.onclick = () => { debtFilterTab = b.dataset.debtTab; renderDebts(); };
         });
         root.querySelectorAll('[data-pay-debt]').forEach(b => {
           b.onclick = () => openDebtPaymentModal(b.dataset.payDebt);
         });
+        root.querySelectorAll('[data-toggle-sub]').forEach(b => {
+          b.onclick = () => {
+            const sub = state.debts.find(x => x.id === b.dataset.toggleSub);
+            if (!sub) return;
+            sub.active = sub.active === false;
+            saveState();
+            renderAll();
+            showToast(sub.active ? 'Підписку відновлено' : 'Підписку перенесено у «Погашені»');
+          };
+        });
+        root.querySelectorAll('[data-edit-debt]').forEach(b => {
+          b.onclick = () => openDebtModal(b.dataset.editDebt);
+        });
         root.querySelectorAll('[data-del-debt]').forEach(b => {
           b.onclick = () => {
-            if (!confirm('Видалити цей борг?')) return;
+            if (!confirm('Видалити цей запис?')) return;
             state.debts = state.debts.filter(x => x.id !== b.dataset.delDebt);
             saveState();
-            renderDebts();
+            renderAll();
             showToast('Запис видалено');
           };
         });
@@ -3468,139 +3926,383 @@
         renderList();
       }
 
-      // MODAL: Add Debt
-      function openDebtModal() {
-        openModal('Новий запис боргу', `
-          <div class="seg-control">
-            <button type="button" class="seg-btn active" id="dTypeLent">Мені винні (дав)</button>
-            <button type="button" class="seg-btn" id="dTypeBorrowed">Я винен (взяв)</button>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Імʼя людини / установи</label>
-            <input type="text" class="form-input" id="debtPerson" placeholder="Напр. Іван Петренко">
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Сума</label>
-              <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtAmount" placeholder="0">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Валюта</label>
-              <select class="form-select" id="debtCurrency">
-                ${Object.keys(CURRENCIES).map(c => `<option value="${c}">${c} (${CURRENCIES[c].symbol})</option>`).join('')}
-              </select>
-            </div>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label class="form-label">Дата</label>
-              <input type="date" class="form-input" id="debtDate" value="${todayISO()}">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Повернути до</label>
-              <input type="date" class="form-input" id="debtDue">
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Коментар</label>
-            <input type="text" class="form-input" id="debtNote" placeholder="За що борг">
-          </div>
-          ${state.accounts.length ? `
-            <div class="form-group">
-              <label class="checkbox-row">
-                <input type="checkbox" id="debtSyncAcc">
-                <span>Синхронізувати з балансом рахунку</span>
-              </label>
-            </div>
-            <div class="form-group" id="debtAccWrap" style="display:none;">
-              <label class="form-label">Оберіть рахунок</label>
-              <select class="form-select" id="debtAccId">
-                ${state.accounts.map(a => `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('')}
-              </select>
-            </div>
-          ` : ''}
-          <button class="btn btn-primary btn-block" id="saveDebtBtn">Зберегти запис</button>
-        `);
+      // MODAL: Add / Edit Debt, Installment, or Subscription
+      function openDebtModal(editDebtId = null, defaultType = 'lent') {
+        const existing = editDebtId ? state.debts.find(x => x.id === editDebtId) : null;
+        let dType = existing ? existing.type : defaultType;
 
-        let dType = 'lent';
-        document.getElementById('dTypeLent').onclick = () => {
-          dType = 'lent';
-          document.getElementById('dTypeLent').classList.add('active');
-          document.getElementById('dTypeBorrowed').classList.remove('active');
-        };
-        document.getElementById('dTypeBorrowed').onclick = () => {
-          dType = 'borrowed';
-          document.getElementById('dTypeBorrowed').classList.add('active');
-          document.getElementById('dTypeLent').classList.remove('active');
-        };
-        const syncChk = document.getElementById('debtSyncAcc');
-        if (syncChk) {
-          syncChk.onchange = () => {
-            document.getElementById('debtAccWrap').style.display = syncChk.checked ? 'block' : 'none';
+        function renderDebtForm() {
+          const isInst = dType === 'installment';
+          const isSub = dType === 'subscription';
+          const initName = existing ? existing.person : '';
+          const initAmt = existing ? existing.amount : '';
+          const initCur = existing ? existing.currency : 'UAH';
+          const initMonthly = existing ? (existing.monthlyPayment || '') : '';
+          const initCycle = existing && existing.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+          const initPaid = existing ? (existing.paid || 0) : 0;
+          const initNextDate = existing ? (existing.nextPaymentDate || todayISO()) : todayISO();
+          const initDate = existing ? (existing.date || todayISO()) : todayISO();
+          const initDue = existing ? (existing.dueDate || '') : '';
+          const initNote = existing ? (existing.note || '') : '';
+
+          const modalHeading = existing
+            ? (isSub ? 'Редагувати підписку' : (isInst ? 'Редагувати оплату частинами' : 'Редагувати борг'))
+            : 'Новий запис';
+
+          openModal(modalHeading, `
+            ${!existing ? `
+              <div class="seg-control seg-scroll">
+                <button type="button" class="seg-btn ${dType === 'lent' ? 'active' : ''}" data-dtype="lent">Мені винні</button>
+                <button type="button" class="seg-btn ${dType === 'borrowed' ? 'active' : ''}" data-dtype="borrowed">Я винен</button>
+                <button type="button" class="seg-btn ${dType === 'installment' ? 'active' : ''}" data-dtype="installment">🛍️ Частинами</button>
+                <button type="button" class="seg-btn ${dType === 'subscription' ? 'active' : ''}" data-dtype="subscription">🔄 Підписка</button>
+              </div>
+            ` : ''}
+
+            <div class="form-group">
+              <label class="form-label">${isSub ? 'Назва сервісу / підписки' : (isInst ? 'Назва товару' : 'Імʼя людини / установи')}</label>
+              <input type="text" class="form-input" id="debtPerson" value="${esc(initName)}" placeholder="${isSub ? 'Напр. YouTube Premium, iCloud+, Netflix' : (isInst ? 'Напр. Телевізор, iPhone, Шини' : 'Напр. Іван Петренко')}">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">${isSub ? 'Вартість' : (isInst ? 'Загальна сума' : 'Сума')}</label>
+                <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtAmount" value="${esc(initAmt)}" placeholder="0">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Валюта</label>
+                <select class="form-select" id="debtCurrency">
+                  ${Object.keys(CURRENCIES).map(c => `<option value="${c}" ${c === initCur ? 'selected' : ''}>${c} (${CURRENCIES[c].symbol})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${isSub ? `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Періодичність</label>
+                  <select class="form-select" id="subBillingCycle">
+                    <option value="monthly" ${initCycle === 'monthly' ? 'selected' : ''}>Щомісяця</option>
+                    <option value="yearly" ${initCycle === 'yearly' ? 'selected' : ''}>Щороку</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Дата списання</label>
+                  <input type="date" class="form-input" id="debtNextDate" value="${esc(initNextDate)}">
+                </div>
+              </div>
+
+              <div class="metric-mini" id="subPreviewBox" style="margin-bottom:13px; display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-mini-lbl" style="margin:0;">Витрати в еквіваленті</span>
+                <span class="metric-mini-val text-blue" id="subPreviewVal">0 ₴ / міс.</span>
+              </div>
+            ` : (isInst ? `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Щомісячний платіж</label>
+                  <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtMonthly" value="${esc(initMonthly)}" placeholder="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Дата платежу</label>
+                  <input type="date" class="form-input" id="debtNextDate" value="${esc(initNextDate)}">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Вже сплачено (якщо оформлено раніше)</label>
+                <input type="number" step="0.01" inputmode="decimal" class="form-input" id="debtPaidInit" value="${esc(initPaid)}" placeholder="0">
+              </div>
+
+              <div class="metric-mini" id="instPreviewBox" style="margin-bottom:13px; display:flex; justify-content:space-between; align-items:center;">
+                <span class="metric-mini-lbl" style="margin:0;">Залишок до сплати</span>
+                <span class="metric-mini-val text-amber" id="instPreviewVal">0 ₴</span>
+              </div>
+            ` : `
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Дата</label>
+                  <input type="date" class="form-input" id="debtDate" value="${esc(initDate)}">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Повернути до</label>
+                  <input type="date" class="form-input" id="debtDue" value="${esc(initDue)}">
+                </div>
+              </div>
+            `)}
+
+            <div class="form-group">
+              <label class="form-label">${isSub ? 'Картка / коментар' : (isInst ? 'Банк / коментар' : 'Коментар')}</label>
+              <input type="text" class="form-input" id="debtNote" value="${esc(initNote)}" placeholder="${isSub ? 'Напр. Monobank Чорна • Сімейний план' : (isInst ? 'Напр. Monobank, 6 платежів' : 'За що борг')}">
+            </div>
+
+            ${!existing && !isInst && !isSub && state.accounts.length ? `
+              <div class="form-group">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="debtSyncAcc">
+                  <span>Синхронізувати з балансом рахунку</span>
+                </label>
+              </div>
+              <div class="form-group" id="debtAccWrap" style="display:none;">
+                <label class="form-label">Оберіть рахунок</label>
+                <select class="form-select" id="debtAccId">
+                  ${state.accounts.map(a => `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('')}
+                </select>
+              </div>
+            ` : ''}
+
+            <button class="btn btn-primary btn-block" id="saveDebtBtn">${existing ? 'Зберегти зміни' : 'Зберегти запис'}</button>
+          `);
+
+          document.querySelectorAll('[data-dtype]').forEach(b => {
+            b.onclick = () => { dType = b.dataset.dtype; renderDebtForm(); };
+          });
+
+          if (isSub) {
+            const amtEl = document.getElementById('debtAmount');
+            const curEl = document.getElementById('debtCurrency');
+            const cycEl = document.getElementById('subBillingCycle');
+            const prevVal = document.getElementById('subPreviewVal');
+
+            function updateSubPreview() {
+              const price = Math.max(0, Number(amtEl.value) || 0);
+              const uah = toUAH(price, curEl.value);
+              const perMonth = cycEl.value === 'yearly' ? (uah / 12) : uah;
+              const perYear = perMonth * 12;
+              prevVal.textContent = `${fmt(perMonth)}/міс. • ${fmt(perYear)}/рік`;
+            }
+            amtEl.oninput = updateSubPreview;
+            curEl.onchange = updateSubPreview;
+            cycEl.onchange = updateSubPreview;
+            updateSubPreview();
+          } else if (isInst) {
+            const amtEl = document.getElementById('debtAmount');
+            const mEl = document.getElementById('debtMonthly');
+            const pEl = document.getElementById('debtPaidInit');
+            const curEl = document.getElementById('debtCurrency');
+            const prevVal = document.getElementById('instPreviewVal');
+
+            function updateInstPreview() {
+              const total = Math.max(0, Number(amtEl.value) || 0);
+              const paid = Math.max(0, Number(pEl.value) || 0);
+              const monthly = Math.max(0, Number(mEl.value) || 0);
+              const rem = Math.max(0, total - paid);
+              const cnt = monthly > 0 && rem > 0 ? Math.ceil(rem / monthly) : 0;
+              prevVal.textContent = fmt(rem, curEl.value) + (cnt > 0 ? ` (~${cnt} плат.)` : '');
+            }
+            amtEl.oninput = updateInstPreview;
+            mEl.oninput = updateInstPreview;
+            pEl.oninput = updateInstPreview;
+            curEl.onchange = updateInstPreview;
+            updateInstPreview();
+          }
+
+          const syncChk = document.getElementById('debtSyncAcc');
+          if (syncChk) {
+            syncChk.onchange = () => {
+              document.getElementById('debtAccWrap').style.display = syncChk.checked ? 'block' : 'none';
+            };
+          }
+
+          document.getElementById('saveDebtBtn').onclick = () => {
+            const person = document.getElementById('debtPerson').value.trim();
+            const amount = Number(document.getElementById('debtAmount').value);
+            if (!person || !amount || amount <= 0) {
+              showToast(isSub ? 'Вкажіть назву підписки та вартість' : (isInst ? 'Вкажіть назву товару та загальну суму' : 'Вкажіть імʼя та суму'));
+              return;
+            }
+            const currency = document.getElementById('debtCurrency').value;
+            const note = document.getElementById('debtNote').value.trim();
+
+            if (isSub) {
+              const billingCycle = document.getElementById('subBillingCycle').value === 'yearly' ? 'yearly' : 'monthly';
+              const nextPaymentDate = document.getElementById('debtNextDate').value || todayISO();
+              const paymentDay = Number(nextPaymentDate.slice(8, 10)) || 1;
+              const monthlyPayment = billingCycle === 'yearly' ? Math.round((amount / 12) * 100) / 100 : amount;
+
+              if (existing) {
+                Object.assign(existing, {
+                  person,
+                  amount,
+                  monthlyPayment,
+                  billingCycle,
+                  paymentDay,
+                  nextPaymentDate,
+                  currency,
+                  note
+                });
+              } else {
+                state.debts.unshift({
+                  id: uid('debt'),
+                  type: 'subscription',
+                  person,
+                  amount,
+                  paid: 0,
+                  monthlyPayment,
+                  billingCycle,
+                  paymentDay,
+                  nextPaymentDate,
+                  active: true,
+                  currency,
+                  date: todayISO(),
+                  dueDate: '',
+                  note,
+                  history: []
+                });
+              }
+            } else if (isInst) {
+              const monthlyPayment = Number(document.getElementById('debtMonthly').value);
+              if (!monthlyPayment || monthlyPayment <= 0) {
+                showToast('Вкажіть суму щомісячного платежу');
+                return;
+              }
+              const nextPaymentDate = document.getElementById('debtNextDate').value || todayISO();
+              const paymentDay = Number(nextPaymentDate.slice(8, 10)) || 1;
+              const paidVal = Math.min(amount, Math.max(0, Number(document.getElementById('debtPaidInit').value) || 0));
+
+              if (existing) {
+                Object.assign(existing, {
+                  person,
+                  amount,
+                  paid: paidVal,
+                  monthlyPayment,
+                  paymentDay,
+                  nextPaymentDate,
+                  currency,
+                  note
+                });
+              } else {
+                state.debts.unshift({
+                  id: uid('debt'),
+                  type: 'installment',
+                  person,
+                  amount,
+                  paid: paidVal,
+                  monthlyPayment,
+                  billingCycle: 'monthly',
+                  paymentDay,
+                  nextPaymentDate,
+                  active: true,
+                  currency,
+                  date: todayISO(),
+                  dueDate: '',
+                  note,
+                  history: []
+                });
+              }
+            } else {
+              const dateVal = document.getElementById('debtDate').value || todayISO();
+              const dueVal = document.getElementById('debtDue').value || '';
+              if (existing) {
+                Object.assign(existing, { person, amount, currency, date: dateVal, dueDate: dueVal, note });
+              } else {
+                state.debts.unshift({
+                  id: uid('debt'),
+                  type: dType,
+                  person,
+                  amount,
+                  paid: 0,
+                  monthlyPayment: 0,
+                  billingCycle: 'monthly',
+                  paymentDay: 1,
+                  nextPaymentDate: '',
+                  active: true,
+                  currency,
+                  date: dateVal,
+                  dueDate: dueVal,
+                  note,
+                  history: []
+                });
+                if (syncChk && syncChk.checked) {
+                  const acc = getAccountById(document.getElementById('debtAccId').value);
+                  if (acc) {
+                    const delta = dType === 'lent' ? -amount : amount;
+                    acc.balance += acc.currency === currency ? delta : (toUAH(delta, currency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
+                  }
+                }
+              }
+            }
+
+            debtFilterTab = existing && dType === 'subscription' && existing.active === false ? 'settled' : dType;
+            saveState();
+            closeModal();
+            renderAll();
+            showToast(existing ? 'Запис оновлено' : (isSub ? 'Підписку додано' : (isInst ? 'Оплату частинами додано' : 'Запис боргу додано')));
           };
         }
 
-        document.getElementById('saveDebtBtn').onclick = () => {
-          const person = document.getElementById('debtPerson').value.trim();
-          const amount = Number(document.getElementById('debtAmount').value);
-          if (!person || !amount || amount <= 0) { showToast('Вкажіть імʼя та суму'); return; }
-          const currency = document.getElementById('debtCurrency').value;
-          const debt = {
-            id: uid('debt'),
-            type: dType,
-            person,
-            amount,
-            paid: 0,
-            currency,
-            date: document.getElementById('debtDate').value || todayISO(),
-            dueDate: document.getElementById('debtDue').value || '',
-            note: document.getElementById('debtNote').value.trim(),
-            history: []
-          };
-          state.debts.unshift(debt);
-
-          if (syncChk && syncChk.checked) {
-            const acc = getAccountById(document.getElementById('debtAccId').value);
-            if (acc) {
-              const delta = dType === 'lent' ? -amount : amount;
-              acc.balance += acc.currency === currency ? delta : (toUAH(delta, currency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
-            }
-          }
-          debtFilterTab = dType;
-          saveState();
-          closeModal();
-          renderAll();
-          showToast('Запис боргу додано');
-        };
+        renderDebtForm();
       }
 
-      // MODAL: Debt Payment
+      // MODAL: Debt / Installment / Subscription Payment
       function openDebtPaymentModal(debtId) {
         const d = state.debts.find(x => x.id === debtId);
         if (!d) return;
-        const rem = Math.max(0, d.amount - d.paid);
+        const isInst = d.type === 'installment';
+        const isSub = d.type === 'subscription';
+        const rem = Math.max(0, (Number(d.amount) || 0) - (Number(d.paid) || 0));
+        const curMk = getCurrentMonthKey();
+        const paidInCur = (isInst || isSub) ? getInstallmentPaidInMonth(d, curMk) : 0;
+        const monthly = Number(d.monthlyPayment) > 0 ? Number(d.monthlyPayment) : rem;
+        const cycle = d.billingCycle === 'yearly' ? 'yearly' : 'monthly';
+        const defaultPay = isSub
+          ? (Number(d.amount) || 0)
+          : (isInst
+              ? Math.min(rem, Math.max(0, monthly - paidInCur) > 0 ? Math.max(0, monthly - paidInCur) : monthly)
+              : rem);
 
-        openModal(`Платіж: ${d.person}`, `
-          <div class="metric-mini" style="margin-bottom:12px;">
-            <span class="metric-mini-lbl">Залишок до погашення</span>
-            <span class="metric-mini-val">${fmt(rem, d.currency)}</span>
+        openModal(`${isSub ? 'Підписка' : 'Платіж'}: ${d.person}`, `
+          <div class="metrics-grid-3" style="grid-template-columns:${(isInst || isSub) ? '1fr 1fr' : '1fr'}; margin-bottom:12px;">
+            ${isSub ? `
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Вартість</span>
+                <span class="metric-mini-val text-blue">${fmt(d.amount, d.currency)}</span>
+              </div>
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Періодичність</span>
+                <span class="metric-mini-val">${cycle === 'yearly' ? 'Щороку' : 'Щомісяця'}</span>
+              </div>
+            ` : `
+              <div class="metric-mini">
+                <span class="metric-mini-lbl">Залишок до погашення</span>
+                <span class="metric-mini-val">${fmt(rem, d.currency)}</span>
+              </div>
+              ${isInst ? `
+                <div class="metric-mini">
+                  <span class="metric-mini-lbl">Щомісячний платіж</span>
+                  <span class="metric-mini-val text-amber">${fmt(monthly, d.currency)}</span>
+                </div>
+              ` : ''}
+            `}
           </div>
           <div class="form-group">
             <label class="form-label">Сума платежу (${d.currency})</label>
-            <input type="number" step="0.01" inputmode="decimal" class="form-input amount-input" id="payDebtAmt" value="${rem}">
+            <input type="number" step="0.01" inputmode="decimal" class="form-input amount-input" id="payDebtAmt" value="${defaultPay}">
           </div>
           ${state.accounts.length ? `
             <div class="form-group">
               <label class="checkbox-row">
                 <input type="checkbox" id="paySyncAcc" checked>
-                <span>Оновити баланс рахунку</span>
+                <span>Списати / оновити баланс рахунку</span>
               </label>
             </div>
             <div class="form-group" id="payAccWrap">
               <label class="form-label">Рахунок</label>
               <select class="form-select" id="payAccId">
-                ${state.accounts.map(a => `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)} (${fmt(a.balance, a.currency)})</option>`).join('')}
+                ${state.accounts.map(a => {
+                  const extra = a.type === 'credit'
+                    ? ` (Доступно: ${fmt(getCreditStats(a).available, a.currency)})`
+                    : ` (${fmt(a.balance, a.currency)})`;
+                  return `<option value="${esc(a.id)}">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)}${extra}</option>`;
+                }).join('')}
               </select>
+            </div>
+          ` : ''}
+          ${(isInst || isSub) ? `
+            <div class="form-group">
+              <label class="checkbox-row">
+                <input type="checkbox" id="payShiftNextDate" checked>
+                <span>Перенести дату наступного ${isSub ? 'списання' : 'платежу'} на ${isSub && cycle === 'yearly' ? '+1 рік' : '+1 місяць'}</span>
+              </label>
             </div>
           ` : ''}
           <button class="btn btn-primary btn-block" id="confirmPayDebtBtn">Підтвердити платіж</button>
@@ -3612,13 +4314,30 @@
         document.getElementById('confirmPayDebtBtn').onclick = () => {
           const val = Number(document.getElementById('payDebtAmt').value);
           if (!val || val <= 0) { showToast('Введіть коректну суму'); return; }
-          d.paid = Math.min(d.amount, d.paid + val);
-          d.history.push({ date: todayISO(), amount: val, note: 'Платіж' });
+
+          if (isSub) {
+            d.paid = (Number(d.paid) || 0) + val;
+            d.history.push({ date: todayISO(), amount: val, note: 'Оплата підписки' });
+            const shiftChk = document.getElementById('payShiftNextDate');
+            if (shiftChk && shiftChk.checked) {
+              const addM = cycle === 'yearly' ? 12 : 1;
+              d.nextPaymentDate = addMonthsToISO(d.nextPaymentDate || todayISO(), addM, d.paymentDay || null);
+            }
+          } else {
+            d.paid = Math.min(d.amount, (Number(d.paid) || 0) + val);
+            d.history.push({ date: todayISO(), amount: val, note: isInst ? 'Щомісячний платіж' : 'Платіж' });
+            if (isInst && d.paid < d.amount) {
+              const shiftChk = document.getElementById('payShiftNextDate');
+              if (shiftChk && shiftChk.checked) {
+                d.nextPaymentDate = addMonthsToISO(d.nextPaymentDate || todayISO(), 1, d.paymentDay || null);
+              }
+            }
+          }
 
           if (chk && chk.checked) {
             const acc = getAccountById(document.getElementById('payAccId').value);
             if (acc) {
-              // If lent -> money comes BACK (+), if borrowed -> I pay BACK (-)
+              // If lent -> money comes BACK (+), if borrowed/installment/subscription -> I pay BACK (-)
               const delta = d.type === 'lent' ? val : -val;
               acc.balance += acc.currency === d.currency ? delta : (toUAH(delta, d.currency) / (acc.currency === 'UAH' ? 1 : (state.rates[acc.currency] || 41.5)));
             }
@@ -3626,7 +4345,7 @@
           saveState();
           closeModal();
           renderAll();
-          showToast(d.paid >= d.amount ? 'Борг повністю погашено!' : 'Частковий платіж внесено');
+          showToast(isSub ? 'Оплату підписки зафіксовано!' : (d.paid >= d.amount ? (isInst ? 'Оплату частинами повністю погашено!' : 'Борг повністю погашено!') : 'Платіж внесено'));
         };
       }
 
