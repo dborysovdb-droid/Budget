@@ -374,10 +374,11 @@
     /* Horizontal Account Cards Carousel */
     .cards-carousel {
       display: flex;
-      gap: 12px;
+      gap: 14px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin: 0 -16px 14px;
+      padding-top: 10px;
+      padding-bottom: 14px;
+      margin: -6px -16px 10px;
       padding-left: 16px;
       padding-right: 16px;
       scroll-snap-type: x mandatory;
@@ -402,12 +403,230 @@
       flex-direction: column;
       justify-content: space-between;
       min-height: 142px;
+      background-size: cover;
+      background-position: center;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .bank-card.has-bg-image {
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
     }
     .bank-card.full-width {
       min-width: 100%;
       max-width: 100%;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
       min-height: auto;
+    }
+    .bank-card.preview-card {
+      min-width: 100%;
+      max-width: 100%;
+      min-height: 112px;
+      cursor: default;
+      margin-bottom: 14px;
+    }
+
+    /* Neon Swatches & Gallery Controls */
+    .neon-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .neon-dot:active { transform: scale(0.92); }
+    .neon-dot.selected {
+      border-color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    /* Visual Account Picker in Transaction Modal */
+    .acc-picker-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      gap: 8px;
+    }
+    .acc-picker-head .form-label { margin-bottom: 0; }
+    .acc-picker-toggle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--blue);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .acc-picker-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 8px 4px 10px;
+      margin: -4px -4px 0;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .acc-picker-strip::-webkit-scrollbar { display: none; }
+    .acc-mini-card {
+      min-width: 156px;
+      max-width: 156px;
+      border-radius: 14px;
+      padding: 10px 11px;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      text-align: left;
+      cursor: pointer;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 76px;
+      background-size: cover;
+      background-position: center;
+      font-family: inherit;
+      opacity: 0.78;
+      transition: transform 0.14s ease, opacity 0.14s ease, box-shadow 0.18s ease;
+    }
+    .acc-mini-card.has-bg-image {
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.72);
+    }
+    .acc-mini-card:active { transform: scale(0.96); }
+    .acc-mini-card.selected {
+      opacity: 1;
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .acc-mini-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .acc-mini-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .acc-mini-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .acc-mini-bal-lbl {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.8);
+      display: block;
+      line-height: 1.1;
+    }
+    .acc-mini-bal {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+      display: block;
+      margin-top: 2px;
+    }
+    .acc-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .acc-list-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .acc-list-row.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .acc-list-thumb {
+      width: 48px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #ffffff;
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .acc-list-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .acc-list-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-list-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .acc-list-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .acc-list-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .acc-list-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
     }
     .bank-card-top {
       display: flex;
@@ -1181,6 +1400,18 @@
         { id: 'grad-teal', color: '#14b8a6' }
       ];
 
+      const NEON_GLOWS = [
+        { id: '', label: 'Без підсвічування' },
+        { id: '#10b981', label: 'Смарагдовий' },
+        { id: '#06b6d4', label: 'Бірюзовий' },
+        { id: '#3b82f6', label: 'Синій' },
+        { id: '#a855f7', label: 'Фіолетовий' },
+        { id: '#ec4899', label: 'Рожевий' },
+        { id: '#f59e0b', label: 'Золотий' },
+        { id: '#f43f5e', label: 'Рубіновий' },
+        { id: '#f8fafc', label: 'Білий неон' }
+      ];
+
       const DEFAULT_CATEGORIES = [
         // Expenses
         { id: 'cat_food', name: 'Продукти', icon: '🛒', color: '#10b981', type: 'expense' },
@@ -1905,6 +2136,8 @@
               balance: Number(a.balance) || 0,
               creditLimit: Number(a.creditLimit) || 0,
               color: a.color || 'grad-blue',
+              bgImage: typeof a.bgImage === 'string' ? a.bgImage : '',
+              neonGlow: typeof a.neonGlow === 'string' ? a.neonGlow : '',
               includeInTotal: a.includeInTotal !== false
             })) : [],
             categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
@@ -2066,17 +2299,74 @@
       }
 
       // Visual Account Card HTML Helper
-      function renderBankCardHTML(acc, fullWidth = false) {
+      function getCardVisualStyle(acc, isMini = false) {
+        const parts = [];
+        if (acc && acc.bgImage) {
+          const safeUrl = String(acc.bgImage).replace(/['"\\()]/g, '');
+          parts.push(`background-image: linear-gradient(155deg, rgba(10, 15, 30, 0.34) 0%, rgba(10, 15, 30, 0.72) 100%), url('${safeUrl}')`);
+          parts.push('background-size: cover');
+          parts.push('background-position: center');
+        }
+        if (acc && acc.neonGlow && /^#[0-9a-fA-F]{6}$/.test(acc.neonGlow)) {
+          const g = acc.neonGlow;
+          if (isMini) {
+            parts.push(`border: 1.5px solid ${g}`);
+            parts.push(`box-shadow: 0 0 7px ${g}99, 0 0 14px ${g}4d, inset 0 0 8px ${g}33`);
+          } else {
+            parts.push(`border: 1.5px solid ${g}`);
+            parts.push(`box-shadow: 0 0 10px ${g}b3, 0 0 22px ${g}66, inset 0 0 12px ${g}38`);
+          }
+        }
+        return parts.join('; ');
+      }
+
+      function compressCardImage(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('read_error'));
+          reader.onload = ev => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('decode_error'));
+            img.onload = () => {
+              const maxW = 640;
+              const maxH = 420;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              const scale = Math.min(1, maxW / w, maxH / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.74);
+                resolve(dataUrl);
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderBankCardHTML(acc, fullWidth = false, isPreview = false) {
         const isCredit = acc.type === 'credit';
         const cs = isCredit ? getCreditStats(acc) : null;
         const barColor = cs ? (cs.pct < 50 ? '#34d399' : cs.pct < 80 ? '#fbbf24' : '#fb7185') : '#34d399';
         const uahNote = acc.currency !== 'UAH' ? `≈ ${fmt(toUAH(acc.balance, acc.currency))}` : (acc.includeInTotal === false ? 'Не в балансі' : ACCOUNT_TYPES[acc.type].label);
+        const visualStyle = getCardVisualStyle(acc, false);
+        const hasBgClass = acc.bgImage ? 'has-bg-image' : '';
+        const extraClass = isPreview ? 'preview-card' : (fullWidth ? 'full-width' : '');
 
         return `
-          <div class="bank-card ${esc(acc.color || 'grad-blue')} ${fullWidth ? 'full-width' : ''}" data-edit-acc="${esc(acc.id)}">
+          <div class="bank-card ${esc(acc.color || 'grad-blue')} ${extraClass} ${hasBgClass}" ${!isPreview ? `data-edit-acc="${esc(acc.id)}"` : ''} ${visualStyle ? `style="${visualStyle}"` : ''}>
             <div>
               <div class="bank-card-top">
-                <div class="bank-card-name">${ACCOUNT_TYPES[acc.type].icon} ${esc(acc.name)}</div>
+                <div class="bank-card-name">${ACCOUNT_TYPES[acc.type].icon} ${esc(acc.name || 'Нова картка')}</div>
                 <span class="bank-card-badge ${isCredit ? 'credit' : ''}">${isCredit ? 'Кредитна' : esc(acc.currency)}</span>
               </div>
               <div class="bank-card-bal">${fmt(acc.balance, acc.currency)}</div>
@@ -3792,7 +4082,7 @@
                 const isLast = idx === state.accounts.length - 1;
                 return `
                   <div class="list-item" style="cursor:default;">
-                    <div class="cat-ico ${esc(acc.color || 'grad-blue')}" style="color:#fff;">${ACCOUNT_TYPES[acc.type].icon}</div>
+                    <div class="cat-ico ${esc(acc.color || 'grad-blue')}" style="color:#fff; ${getCardVisualStyle(acc, true)}">${ACCOUNT_TYPES[acc.type].icon}</div>
                     <div class="item-main">
                       <div class="item-title">${esc(acc.name)}</div>
                       <div class="item-sub">${fmt(acc.balance, acc.currency)}${acc.type === 'credit' ? ' • Ліміт ' + fmt(acc.creditLimit, acc.currency) : ''}</div>
@@ -3826,8 +4116,12 @@
       function openAccountModal(accId = null) {
         const acc = accId ? getAccountById(accId) : null;
         let selColor = acc ? acc.color : 'grad-blue';
+        let selBgImage = acc && acc.bgImage ? acc.bgImage : '';
+        let selNeonGlow = acc && acc.neonGlow ? acc.neonGlow : '';
 
         openModal(acc ? 'Редагувати рахунок' : 'Новий рахунок', `
+          <div id="accVisualPreviewWrap"></div>
+
           <div class="form-group">
             <label class="form-label">Назва рахунку</label>
             <input type="text" class="form-input" id="accName" value="${esc(acc ? acc.name : '')}" placeholder="Напр. Monobank Чорна">
@@ -3895,6 +4189,28 @@
           </div>
 
           <div class="form-group">
+            <label class="form-label">Тло картки з галереї</label>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-subtle btn-sm" style="flex:1;" id="accBgPickBtn">${selBgImage ? '🖼️ Змінити фото' : '🖼️ Обрати фото з галереї'}</button>
+              <button type="button" class="btn btn-danger btn-sm" id="accBgClearBtn" style="display:${selBgImage ? 'inline-flex' : 'none'};">✕ Прибрати</button>
+            </div>
+            <input type="file" id="accBgFileInput" accept="image/*" style="display:none;">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Неонове підсвічування</label>
+            <div class="color-row" id="accNeonRow">
+              ${NEON_GLOWS.map(n => {
+                const isSel = n.id === selNeonGlow;
+                if (!n.id) {
+                  return `<button type="button" class="neon-dot ${isSel ? 'selected' : ''}" data-neon="" title="${n.label}" aria-label="${n.label}">✕</button>`;
+                }
+                return `<button type="button" class="neon-dot ${isSel ? 'selected' : ''}" data-neon="${n.id}" title="${n.label}" aria-label="${n.label}" style="background:${n.id}; box-shadow:0 0 10px ${n.id}cc;"></button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="form-group">
             <label class="checkbox-row">
               <input type="checkbox" id="accInclude" ${!acc || acc.includeInTotal !== false ? 'checked' : ''}>
               <span>Враховувати в загальному балансі</span>
@@ -3907,15 +4223,37 @@
           </div>
         `);
 
+        const nameInp = document.getElementById('accName');
         const typeSel = document.getElementById('accType');
         const curSel = document.getElementById('accCurrency');
         const balInp = document.getElementById('accBalance');
         const limInp = document.getElementById('accCreditLimit');
+        const incChk = document.getElementById('accInclude');
         const limWrap = document.getElementById('creditLimitWrap');
         const signWrap = document.getElementById('creditSignWrap');
         const signPosBtn = document.getElementById('accSignPos');
         const signNegBtn = document.getElementById('accSignNeg');
         const lpBox = document.getElementById('creditLivePreview');
+        const previewWrap = document.getElementById('accVisualPreviewWrap');
+        const bgFileInp = document.getElementById('accBgFileInput');
+        const bgPickBtn = document.getElementById('accBgPickBtn');
+        const bgClearBtn = document.getElementById('accBgClearBtn');
+
+        function renderCardPreview() {
+          const mockAcc = {
+            id: 'preview',
+            name: nameInp.value.trim() || 'Назва картки',
+            type: typeSel.value,
+            currency: curSel.value,
+            balance: parseSignedNumber(balInp.value),
+            creditLimit: typeSel.value === 'credit' ? Math.max(0, parseSignedNumber(limInp.value)) : 0,
+            color: selColor,
+            bgImage: selBgImage,
+            neonGlow: selNeonGlow,
+            includeInTotal: incChk.checked
+          };
+          previewWrap.innerHTML = renderBankCardHTML(mockAcc, true, true);
+        }
 
         function syncSignButtons() {
           const raw = String(balInp.value || '').trim();
@@ -3957,10 +4295,13 @@
             document.getElementById('lpUsed').textContent = fmt(cs.used, cur);
             document.getElementById('lpOwn').textContent = fmt(cs.ownFunds, cur);
           }
+          renderCardPreview();
         }
 
         signPosBtn.onclick = () => setBalanceSign(false);
         signNegBtn.onclick = () => setBalanceSign(true);
+        nameInp.oninput = renderCardPreview;
+        incChk.onchange = renderCardPreview;
         typeSel.onchange = updateCreditPreview;
         curSel.onchange = updateCreditPreview;
         balInp.oninput = updateCreditPreview;
@@ -3971,11 +4312,46 @@
           dot.onclick = () => {
             selColor = dot.dataset.col;
             document.querySelectorAll('#accColorRow .color-dot').forEach(d => d.classList.toggle('selected', d === dot));
+            renderCardPreview();
           };
         });
 
+        document.querySelectorAll('#accNeonRow .neon-dot').forEach(dot => {
+          dot.onclick = () => {
+            selNeonGlow = dot.dataset.neon;
+            document.querySelectorAll('#accNeonRow .neon-dot').forEach(d => d.classList.toggle('selected', d === dot));
+            renderCardPreview();
+          };
+        });
+
+        bgPickBtn.onclick = () => bgFileInp.click();
+        bgFileInp.onchange = e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressCardImage(file)
+            .then(dataUrl => {
+              selBgImage = dataUrl;
+              bgPickBtn.textContent = '🖼️ Змінити фото';
+              bgClearBtn.style.display = 'inline-flex';
+              renderCardPreview();
+              showToast('Тло картки додано');
+            })
+            .catch(() => {
+              showToast('Не вдалося обробити зображення');
+            });
+          bgFileInp.value = '';
+        };
+
+        bgClearBtn.onclick = () => {
+          selBgImage = '';
+          bgPickBtn.textContent = '🖼️ Обрати фото з галереї';
+          bgClearBtn.style.display = 'none';
+          renderCardPreview();
+          showToast('Фото тла прибрано');
+        };
+
         document.getElementById('saveAccBtn').onclick = () => {
-          const name = document.getElementById('accName').value.trim();
+          const name = nameInp.value.trim();
           if (!name) { showToast('Введіть назву рахунку'); return; }
           const payload = {
             id: acc ? acc.id : uid('acc'),
@@ -3985,7 +4361,9 @@
             balance: parseSignedNumber(balInp.value),
             creditLimit: typeSel.value === 'credit' ? Math.max(0, parseSignedNumber(limInp.value)) : 0,
             color: selColor,
-            includeInTotal: document.getElementById('accInclude').checked
+            bgImage: selBgImage,
+            neonGlow: selNeonGlow,
+            includeInTotal: incChk.checked
           };
           if (acc) {
             const idx = state.accounts.findIndex(a => a.id === acc.id);
@@ -4311,7 +4689,9 @@
         let selectedCatId = existing ? existing.categoryId : (prefill && prefill.categoryId ? prefill.categoryId : null);
         let draftAmount = existing ? existing.amount : (prefill && prefill.amount != null ? prefill.amount : '');
         let draftAccountId = existing ? existing.accountId : (prefill && prefill.accountId ? prefill.accountId : state.accounts[0].id);
+        if (!state.accounts.some(a => a.id === draftAccountId)) draftAccountId = state.accounts[0].id;
         let draftToAccountId = existing && existing.toAccountId ? existing.toAccountId : (state.accounts[1] ? state.accounts[1].id : state.accounts[0].id);
+        if (!state.accounts.some(a => a.id === draftToAccountId)) draftToAccountId = state.accounts[0].id;
         let draftToAmount = existing && existing.toAmount ? existing.toAmount : '';
         let draftDate = existing ? existing.date : (prefill && prefill.date ? prefill.date : todayISO());
         let draftNote = existing ? existing.note : (prefill && prefill.note ? prefill.note : '');
@@ -4319,26 +4699,72 @@
         let prefillBannerText = prefill && prefill.sourceLabel
           ? `Дані підставлено з ${prefill.sourceLabel} — перевірте категорію та збережіть`
           : 'Дані підставлено автоматично — перевірте категорію та збережіть';
+        let accPickerMode = 'cards'; // 'cards' | 'list'
+        let toAccPickerMode = 'cards';
 
-        function buildAccountOptions(selId) {
-          return state.accounts.map(a => {
-            const extra = a.type === 'credit'
-              ? ` (Доступно: ${fmt(getCreditStats(a).available, a.currency)})`
-              : ` (${fmt(a.balance, a.currency)})`;
-            return `<option value="${esc(a.id)}" ${a.id === selId ? 'selected' : ''}>${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)}${extra}</option>`;
-          }).join('');
+        function buildAccountPickerHTML(role, selectedId, mode) {
+          if (mode === 'list') {
+            return `
+              <div class="acc-picker-list" data-picker-role="${role}">
+                ${state.accounts.map(a => {
+                  const isSel = a.id === selectedId;
+                  const isCred = a.type === 'credit';
+                  const mainAmt = isCred ? fmt(getCreditStats(a).available, a.currency) : fmt(a.balance, a.currency);
+                  const subLbl = isCred ? 'доступно' : 'баланс';
+                  const metaLine = isCred
+                    ? `Кредитна • ліміт ${fmt(a.creditLimit, a.currency)}`
+                    : ACCOUNT_TYPES[a.type].label;
+                  const thumbStyle = getCardVisualStyle(a, true);
+                  return `
+                    <button type="button" class="acc-list-row ${isSel ? 'selected' : ''}" data-pick-role="${role}" data-pick-acc="${esc(a.id)}">
+                      <div class="acc-list-thumb ${esc(a.color || 'grad-blue')}" ${thumbStyle ? `style="${thumbStyle}"` : ''}>${ACCOUNT_TYPES[a.type].icon}</div>
+                      <div class="acc-list-info">
+                        <div class="acc-list-name">${esc(a.name)}</div>
+                        <div class="acc-list-meta">${esc(metaLine)}</div>
+                      </div>
+                      <div class="acc-list-right">
+                        <div class="acc-list-amt ${isCred ? 'text-green' : ''}">${mainAmt}</div>
+                        <div class="acc-list-sub">${subLbl}</div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <div class="acc-picker-strip" data-picker-role="${role}">
+              ${state.accounts.map(a => {
+                const isSel = a.id === selectedId;
+                const isCred = a.type === 'credit';
+                const mainAmt = isCred ? fmt(getCreditStats(a).available, a.currency) : fmt(a.balance, a.currency);
+                const subLbl = isCred ? 'Доступно' : 'Баланс';
+                const styleStr = getCardVisualStyle(a, true);
+                const hasBg = a.bgImage ? 'has-bg-image' : '';
+                return `
+                  <button type="button" class="acc-mini-card ${esc(a.color || 'grad-blue')} ${hasBg} ${isSel ? 'selected' : ''}" data-pick-role="${role}" data-pick-acc="${esc(a.id)}" ${styleStr ? `style="${styleStr}"` : ''}>
+                    <div class="acc-mini-top">
+                      <span class="acc-mini-name">${ACCOUNT_TYPES[a.type].icon} ${esc(a.name)}</span>
+                      ${isSel ? '<span class="acc-mini-check">✓</span>' : ''}
+                    </div>
+                    <div>
+                      <span class="acc-mini-bal-lbl">${subLbl}</span>
+                      <span class="acc-mini-bal">${mainAmt}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
         }
 
         function captureDraftFromDOM() {
           const amtEl = document.getElementById('txAmount');
-          const accEl = document.getElementById('txAccount');
-          const toAccEl = document.getElementById('txToAccount');
           const toAmtEl = document.getElementById('txToAmount');
           const dateEl = document.getElementById('txDate');
           const noteEl = document.getElementById('txNote');
           if (amtEl) draftAmount = amtEl.value;
-          if (accEl) draftAccountId = accEl.value;
-          if (toAccEl) draftToAccountId = toAccEl.value;
           if (toAmtEl) draftToAmount = toAmtEl.value;
           if (dateEl && dateEl.value) draftDate = dateEl.value;
           if (noteEl) draftNote = noteEl.value;
@@ -4375,14 +4801,20 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label">${txType === 'transfer' ? 'З рахунку' : 'Рахунок'}</label>
-              <select class="form-select" id="txAccount">${buildAccountOptions(draftAccountId)}</select>
+              <div class="acc-picker-head">
+                <label class="form-label">${txType === 'transfer' ? 'З рахунку' : 'Рахунок'}</label>
+                ${state.accounts.length > 2 ? `<button type="button" class="acc-picker-toggle" id="toggleAccPickerBtn">${accPickerMode === 'cards' ? `Список (${state.accounts.length}) ▾` : 'Картки ▴'}</button>` : ''}
+              </div>
+              <div id="txAccPickerWrap">${buildAccountPickerHTML('from', draftAccountId, accPickerMode)}</div>
             </div>
 
             ${txType === 'transfer' ? `
               <div class="form-group">
-                <label class="form-label">На рахунок</label>
-                <select class="form-select" id="txToAccount">${buildAccountOptions(draftToAccountId)}</select>
+                <div class="acc-picker-head">
+                  <label class="form-label">На рахунок</label>
+                  ${state.accounts.length > 2 ? `<button type="button" class="acc-picker-toggle" id="toggleToAccPickerBtn">${toAccPickerMode === 'cards' ? `Список (${state.accounts.length}) ▾` : 'Картки ▴'}</button>` : ''}
+                </div>
+                <div id="txToAccPickerWrap">${buildAccountPickerHTML('to', draftToAccountId, toAccPickerMode)}</div>
               </div>
               <div class="form-group" id="toAmountWrap" style="display:none;">
                 <label class="form-label">Сума зарахування (інша валюта)</label>
@@ -4419,6 +4851,76 @@
             </div>
           `);
 
+          function checkCrossCurrency() {
+            if (txType !== 'transfer') return;
+            const amtInp = document.getElementById('txAmount');
+            const toAmtWrap = document.getElementById('toAmountWrap');
+            const toAmtInp = document.getElementById('txToAmount');
+            if (!toAmtWrap || !toAmtInp) return;
+            const a1 = getAccountById(draftAccountId);
+            const a2 = getAccountById(draftToAccountId);
+            if (a1 && a2 && a1.currency !== a2.currency) {
+              toAmtWrap.style.display = 'block';
+              const val = Number(amtInp ? amtInp.value : 0) || 0;
+              if (val > 0 && !toAmtInp.dataset.manual) {
+                const uah = toUAH(val, a1.currency);
+                const targetRate = a2.currency === 'UAH' ? 1 : (state.rates[a2.currency] || 41.5);
+                toAmtInp.value = (uah / targetRate).toFixed(2);
+              }
+            } else {
+              toAmtWrap.style.display = 'none';
+            }
+          }
+
+          function bindAccountPicker(role) {
+            const wrapId = role === 'from' ? 'txAccPickerWrap' : 'txToAccPickerWrap';
+            const wrap = document.getElementById(wrapId);
+            if (!wrap) return;
+            wrap.querySelectorAll('[data-pick-acc]').forEach(btn => {
+              btn.onclick = () => {
+                const pickedId = btn.dataset.pickAcc;
+                if (role === 'from') {
+                  draftAccountId = pickedId;
+                  wrap.innerHTML = buildAccountPickerHTML('from', draftAccountId, accPickerMode);
+                } else {
+                  draftToAccountId = pickedId;
+                  wrap.innerHTML = buildAccountPickerHTML('to', draftToAccountId, toAccPickerMode);
+                }
+                bindAccountPicker(role);
+                checkCrossCurrency();
+              };
+            });
+            const selCard = wrap.querySelector('.acc-mini-card.selected');
+            if (selCard && typeof selCard.scrollIntoView === 'function') {
+              try { selCard.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {}
+            }
+          }
+
+          bindAccountPicker('from');
+          if (txType === 'transfer') bindAccountPicker('to');
+
+          const toggleAccBtn = document.getElementById('toggleAccPickerBtn');
+          if (toggleAccBtn) {
+            toggleAccBtn.onclick = () => {
+              accPickerMode = accPickerMode === 'cards' ? 'list' : 'cards';
+              toggleAccBtn.textContent = accPickerMode === 'cards' ? `Список (${state.accounts.length}) ▾` : 'Картки ▴';
+              const wrap = document.getElementById('txAccPickerWrap');
+              wrap.innerHTML = buildAccountPickerHTML('from', draftAccountId, accPickerMode);
+              bindAccountPicker('from');
+            };
+          }
+
+          const toggleToAccBtn = document.getElementById('toggleToAccPickerBtn');
+          if (toggleToAccBtn) {
+            toggleToAccBtn.onclick = () => {
+              toAccPickerMode = toAccPickerMode === 'cards' ? 'list' : 'cards';
+              toggleToAccBtn.textContent = toAccPickerMode === 'cards' ? `Список (${state.accounts.length}) ▾` : 'Картки ▴';
+              const wrap = document.getElementById('txToAccPickerWrap');
+              wrap.innerHTML = buildAccountPickerHTML('to', draftToAccountId, toAccPickerMode);
+              bindAccountPicker('to');
+            };
+          }
+
           const txApBtn = document.getElementById('txPasteApplePayBtn');
           if (txApBtn) {
             txApBtn.onclick = () => triggerApplePayPaste(parsed => {
@@ -4445,28 +4947,8 @@
           });
 
           if (txType === 'transfer') {
-            const fromSel = document.getElementById('txAccount');
-            const toSel = document.getElementById('txToAccount');
             const amtInp = document.getElementById('txAmount');
-            const toAmtWrap = document.getElementById('toAmountWrap');
             const toAmtInp = document.getElementById('txToAmount');
-            function checkCrossCurrency() {
-              const a1 = getAccountById(fromSel.value);
-              const a2 = getAccountById(toSel.value);
-              if (a1 && a2 && a1.currency !== a2.currency) {
-                toAmtWrap.style.display = 'block';
-                const val = Number(amtInp.value) || 0;
-                if (val > 0 && !toAmtInp.dataset.manual) {
-                  const uah = toUAH(val, a1.currency);
-                  const targetRate = a2.currency === 'UAH' ? 1 : (state.rates[a2.currency] || 41.5);
-                  toAmtInp.value = (uah / targetRate).toFixed(2);
-                }
-              } else {
-                toAmtWrap.style.display = 'none';
-              }
-            }
-            fromSel.onchange = checkCrossCurrency;
-            toSel.onchange = checkCrossCurrency;
             amtInp.oninput = checkCrossCurrency;
             toAmtInp.oninput = () => { toAmtInp.dataset.manual = '1'; };
             checkCrossCurrency();
@@ -4475,14 +4957,14 @@
           document.getElementById('saveTxBtn').onclick = () => {
             const amount = Number(document.getElementById('txAmount').value);
             if (!amount || amount <= 0) { showToast('Введіть коректну суму'); return; }
-            const accountId = document.getElementById('txAccount').value;
+            const accountId = draftAccountId;
             const acc = getAccountById(accountId);
             const date = document.getElementById('txDate').value || todayISO();
             const note = document.getElementById('txNote').value.trim();
 
             let toAccountId = null, toAmount = null;
             if (txType === 'transfer') {
-              toAccountId = document.getElementById('txToAccount').value;
+              toAccountId = draftToAccountId;
               if (toAccountId === accountId) { showToast('Оберіть різні рахунки для переказу'); return; }
               const toAcc = getAccountById(toAccountId);
               if (acc && toAcc && acc.currency !== toAcc.currency) {
